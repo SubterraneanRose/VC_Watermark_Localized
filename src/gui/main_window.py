@@ -1,0 +1,356 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+主窗口类
+Main Window Class
+
+应用程序的主界面框架
+"""
+
+import tkinter as tk
+from tkinter import ttk, filedialog, messagebox
+from PIL import Image, ImageTk
+from pathlib import Path
+from typing import List, Optional
+
+from ..core.config_manager import ConfigManager
+from ..utils.logger import setup_logger
+
+
+class MainWindow:
+    """主窗口类"""
+    
+    def __init__(self, config_manager: ConfigManager):
+        """初始化主窗口"""
+        self.config_manager = config_manager
+        self.logger = setup_logger()
+        
+        # 创建主窗口
+        self.root = tk.Tk()
+        self.setup_window()
+        
+        # 初始化变量
+        self.image_list: List[str] = []
+        self.current_image: Optional[str] = None
+        self.preview_image: Optional[Image.Image] = None
+        
+        # 创建界面
+        self.create_menu()
+        self.create_toolbar()
+        self.create_main_content()
+        self.create_status_bar()
+        
+        self.logger.info("主窗口初始化完成")
+    
+    def setup_window(self):
+        """设置主窗口属性"""
+        self.root.title("水印处理本地应用 v1.0.0")
+        self.root.geometry("1200x800")
+        self.root.minsize(800, 600)
+        
+        # 设置窗口图标（如果有的话）
+        # self.root.iconbitmap("assets/icons/app.ico")
+        
+        # 设置关闭事件
+        self.root.protocol("WM_DELETE_WINDOW", self.on_closing)
+    
+    def create_menu(self):
+        """创建菜单栏"""
+        menubar = tk.Menu(self.root)
+        self.root.config(menu=menubar)
+        
+        # 文件菜单
+        file_menu = tk.Menu(menubar, tearoff=0)
+        menubar.add_cascade(label="文件", menu=file_menu)
+        file_menu.add_command(label="导入图片", command=self.import_images)
+        file_menu.add_command(label="导入文件夹", command=self.import_folder)
+        file_menu.add_separator()
+        file_menu.add_command(label="导出图片", command=self.export_images)
+        file_menu.add_separator()
+        file_menu.add_command(label="退出", command=self.on_closing)
+        
+        # 编辑菜单
+        edit_menu = tk.Menu(menubar, tearoff=0)
+        menubar.add_cascade(label="编辑", menu=edit_menu)
+        edit_menu.add_command(label="清除列表", command=self.clear_image_list)
+        
+        # 视图菜单
+        view_menu = tk.Menu(menubar, tearoff=0)
+        menubar.add_cascade(label="视图", menu=view_menu)
+        view_menu.add_command(label="重置布局", command=self.reset_layout)
+        
+        # 帮助菜单
+        help_menu = tk.Menu(menubar, tearoff=0)
+        menubar.add_cascade(label="帮助", menu=help_menu)
+        help_menu.add_command(label="关于", command=self.show_about)
+    
+    def create_toolbar(self):
+        """创建工具栏"""
+        toolbar = ttk.Frame(self.root)
+        toolbar.pack(side=tk.TOP, fill=tk.X, padx=5, pady=5)
+        
+        # 导入按钮
+        ttk.Button(toolbar, text="导入图片", command=self.import_images).pack(side=tk.LEFT, padx=2)
+        ttk.Button(toolbar, text="导入文件夹", command=self.import_folder).pack(side=tk.LEFT, padx=2)
+        
+        # 分隔符
+        ttk.Separator(toolbar, orient=tk.VERTICAL).pack(side=tk.LEFT, fill=tk.Y, padx=5)
+        
+        # 导出按钮
+        ttk.Button(toolbar, text="导出图片", command=self.export_images).pack(side=tk.LEFT, padx=2)
+        
+        # 分隔符
+        ttk.Separator(toolbar, orient=tk.VERTICAL).pack(side=tk.LEFT, fill=tk.Y, padx=5)
+        
+        # 其他工具
+        ttk.Button(toolbar, text="清除列表", command=self.clear_image_list).pack(side=tk.LEFT, padx=2)
+    
+    def create_main_content(self):
+        """创建主要内容区域"""
+        # 创建主框架
+        main_frame = ttk.Frame(self.root)
+        main_frame.pack(fill=tk.BOTH, expand=True, padx=5, pady=5)
+        
+        # 左侧：图片列表
+        left_frame = ttk.LabelFrame(main_frame, text="图片列表")
+        left_frame.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(0, 5))
+        
+        # 图片列表
+        self.image_listbox = tk.Listbox(left_frame)
+        self.image_listbox.pack(fill=tk.BOTH, expand=True, padx=5, pady=5)
+        self.image_listbox.bind('<<ListboxSelect>>', self.on_image_select)
+        
+        # 右侧：预览和设置
+        right_frame = ttk.Frame(main_frame)
+        right_frame.pack(side=tk.RIGHT, fill=tk.BOTH, expand=True)
+        
+        # 预览区域
+        preview_frame = ttk.LabelFrame(right_frame, text="预览")
+        preview_frame.pack(fill=tk.BOTH, expand=True, padx=(0, 0), pady=(0, 5))
+        
+        self.preview_label = ttk.Label(preview_frame, text="请选择图片进行预览", 
+                                     anchor=tk.CENTER)
+        self.preview_label.pack(fill=tk.BOTH, expand=True, padx=5, pady=5)
+        
+        # 设置区域
+        settings_frame = ttk.LabelFrame(right_frame, text="水印设置")
+        settings_frame.pack(fill=tk.X, padx=(0, 0))
+        
+        self.create_watermark_settings(settings_frame)
+    
+    def create_watermark_settings(self, parent):
+        """创建水印设置面板"""
+        # 文本水印设置
+        ttk.Label(parent, text="文本水印:").pack(anchor=tk.W, padx=5, pady=(5, 0))
+        
+        text_frame = ttk.Frame(parent)
+        text_frame.pack(fill=tk.X, padx=5, pady=2)
+        
+        ttk.Label(text_frame, text="文本:").pack(side=tk.LEFT)
+        self.watermark_text = tk.StringVar(value="水印")
+        ttk.Entry(text_frame, textvariable=self.watermark_text, width=20).pack(side=tk.LEFT, padx=(5, 0))
+        
+        # 透明度设置
+        ttk.Label(parent, text="透明度:").pack(anchor=tk.W, padx=5, pady=(10, 0))
+        
+        opacity_frame = ttk.Frame(parent)
+        opacity_frame.pack(fill=tk.X, padx=5, pady=2)
+        
+        self.opacity_var = tk.IntVar(value=70)
+        self.opacity_scale = ttk.Scale(opacity_frame, from_=0, to=100, 
+                                     variable=self.opacity_var, orient=tk.HORIZONTAL)
+        self.opacity_scale.pack(side=tk.LEFT, fill=tk.X, expand=True)
+        
+        self.opacity_label = ttk.Label(opacity_frame, text="70%")
+        self.opacity_label.pack(side=tk.RIGHT, padx=(5, 0))
+        
+        # 绑定透明度变化事件
+        self.opacity_var.trace('w', self.on_opacity_change)
+        
+        # 位置设置
+        ttk.Label(parent, text="位置:").pack(anchor=tk.W, padx=5, pady=(10, 0))
+        
+        position_frame = ttk.Frame(parent)
+        position_frame.pack(fill=tk.X, padx=5, pady=2)
+        
+        positions = ["左上", "中上", "右上", "左中", "中心", "右中", "左下", "中下", "右下"]
+        self.position_var = tk.StringVar(value="右下")
+        position_combo = ttk.Combobox(position_frame, textvariable=self.position_var, 
+                                    values=positions, state="readonly", width=15)
+        position_combo.pack(side=tk.LEFT)
+    
+    def create_status_bar(self):
+        """创建状态栏"""
+        self.status_bar = ttk.Frame(self.root)
+        self.status_bar.pack(side=tk.BOTTOM, fill=tk.X)
+        
+        self.status_label = ttk.Label(self.status_bar, text="就绪")
+        self.status_label.pack(side=tk.LEFT, padx=5)
+        
+        # 图片计数
+        self.count_label = ttk.Label(self.status_bar, text="图片数量: 0")
+        self.count_label.pack(side=tk.RIGHT, padx=5)
+    
+    def import_images(self):
+        """导入图片"""
+        filetypes = [
+            ("图片文件", "*.jpg *.jpeg *.png *.bmp *.tiff"),
+            ("JPEG 文件", "*.jpg *.jpeg"),
+            ("PNG 文件", "*.png"),
+            ("所有文件", "*.*")
+        ]
+        
+        files = filedialog.askopenfilenames(
+            title="选择图片文件",
+            filetypes=filetypes
+        )
+        
+        if files:
+            self.add_images_to_list(files)
+            self.update_status(f"导入了 {len(files)} 张图片")
+    
+    def import_folder(self):
+        """导入文件夹"""
+        folder = filedialog.askdirectory(title="选择图片文件夹")
+        
+        if folder:
+            folder_path = Path(folder)
+            supported_formats = ['.jpg', '.jpeg', '.png', '.bmp', '.tiff']
+            
+            image_files = []
+            for file_path in folder_path.iterdir():
+                if file_path.is_file() and file_path.suffix.lower() in supported_formats:
+                    image_files.append(str(file_path))
+            
+            if image_files:
+                self.add_images_to_list(image_files)
+                self.update_status(f"从文件夹导入了 {len(image_files)} 张图片")
+            else:
+                messagebox.showwarning("警告", "所选文件夹中没有找到支持的图片格式")
+    
+    def add_images_to_list(self, files: List[str]):
+        """添加图片到列表"""
+        for file_path in files:
+            if file_path not in self.image_list:
+                self.image_list.append(file_path)
+                filename = Path(file_path).name
+                self.image_listbox.insert(tk.END, filename)
+        
+        self.update_image_count()
+    
+    def clear_image_list(self):
+        """清除图片列表"""
+        if self.image_list:
+            result = messagebox.askyesno("确认", "确定要清除所有图片吗？")
+            if result:
+                self.image_list.clear()
+                self.image_listbox.delete(0, tk.END)
+                self.current_image = None
+                self.preview_label.config(image="", text="请选择图片进行预览")
+                self.update_image_count()
+                self.update_status("图片列表已清除")
+    
+    def on_image_select(self, event):
+        """图片选择事件"""
+        selection = self.image_listbox.curselection()
+        if selection:
+            index = selection[0]
+            if 0 <= index < len(self.image_list):
+                self.current_image = self.image_list[index]
+                self.load_preview_image()
+    
+    def load_preview_image(self):
+        """加载预览图片"""
+        if not self.current_image:
+            return
+        
+        try:
+            # 加载图片
+            image = Image.open(self.current_image)
+            
+            # 计算缩放比例，保持宽高比
+            max_size = 400
+            width, height = image.size
+            
+            if width > height:
+                new_width = max_size
+                new_height = int(height * max_size / width)
+            else:
+                new_height = max_size
+                new_width = int(width * max_size / height)
+            
+            # 缩放图片
+            image = image.resize((new_width, new_height), Image.Resampling.LANCZOS)
+            
+            # 转换为 PhotoImage
+            self.preview_image = ImageTk.PhotoImage(image)
+            
+            # 显示预览
+            self.preview_label.config(image=self.preview_image, text="")
+            
+            self.update_status(f"预览: {Path(self.current_image).name}")
+            
+        except Exception as e:
+            self.logger.error(f"加载预览图片失败: {e}")
+            messagebox.showerror("错误", f"无法加载图片: {e}")
+    
+    def export_images(self):
+        """导出图片"""
+        if not self.image_list:
+            messagebox.showwarning("警告", "请先导入图片")
+            return
+        
+        # 选择输出文件夹
+        output_dir = filedialog.askdirectory(title="选择输出文件夹")
+        if not output_dir:
+            return
+        
+        self.update_status("导出功能开发中...")
+        messagebox.showinfo("提示", "导出功能正在开发中，敬请期待！")
+    
+    def on_opacity_change(self, *args):
+        """透明度变化事件"""
+        opacity = self.opacity_var.get()
+        self.opacity_label.config(text=f"{opacity}%")
+    
+    def update_status(self, message: str):
+        """更新状态栏"""
+        self.status_label.config(text=message)
+        self.root.update_idletasks()
+    
+    def update_image_count(self):
+        """更新图片计数"""
+        count = len(self.image_list)
+        self.count_label.config(text=f"图片数量: {count}")
+    
+    def reset_layout(self):
+        """重置布局"""
+        self.root.geometry("1200x800")
+        self.update_status("布局已重置")
+    
+    def show_about(self):
+        """显示关于对话框"""
+        about_text = """水印处理本地应用 v1.0.0
+
+一个基于 Python 开发的本地水印处理应用，
+支持批量添加文本和图片水印。
+
+开发者: GrayParrot116
+邮箱: 571125369@qq.com
+
+© 2025 All Rights Reserved"""
+        
+        messagebox.showinfo("关于", about_text)
+    
+    def on_closing(self):
+        """窗口关闭事件"""
+        # 保存配置
+        self.config_manager.save_config()
+        
+        # 关闭窗口
+        self.root.destroy()
+    
+    def run(self):
+        """运行应用程序"""
+        self.logger.info("启动应用程序")
+        self.root.mainloop()
