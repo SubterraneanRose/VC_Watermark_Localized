@@ -1,0 +1,882 @@
+[33mtag v0.5-alpha[m
+Tagger: GrayParrot116 <571125369@qq.com>
+Date:   Thu Sep 25 14:16:08 2025 +0800
+
+v0.5-alpha: 第一阶段基础框架完成
+
+功能特性:
+✅ 项目基础架构搭建
+✅ GUI 框架完成 (tkinter)
+✅ 图片导入功能 (单张/批量/文件夹)
+✅ 图片预览功能
+✅ 配置管理系统
+✅ 日志记录系统
+✅ 文件格式支持验证 (JPEG/PNG/BMP/TIFF)
+✅ 水印设置界面 (文本/透明度/位置)
+
+技术栈:
+- Python 3.8+
+- tkinter (GUI框架)
+- Pillow (图像处理)
+- JSON (配置管理)
+
+下一步: 实现文本水印渲染和导出功能
+
+[33mcommit c3e11202863ce2c98c88361c322e12b6df61ba2d[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mdevelopment[m[33m, [m[1;33mtag: [m[1;33mv0.5-alpha[m[33m)[m
+Author: GrayParrot116 <571125369@qq.com>
+Date:   Thu Sep 25 14:14:04 2025 +0800
+
+    feat: 完成第一阶段基础框架开发
+    
+    第一阶段开发成果:
+    ✅ 创建项目基础目录结构
+    ✅ 实现主程序入口 (main.py)
+    ✅ 搭建基础 GUI 框架 (tkinter)
+    ✅ 实现图片导入功能 (单张/批量/文件夹)
+    ✅ 实现图片预览功能
+    ✅ 添加水印设置面板 (文本/透明度/位置)
+    ✅ 创建配置管理系统
+    ✅ 添加日志记录功能
+    ✅ 实现文件格式支持验证 (JPEG/PNG/BMP/TIFF)
+    
+    技术栈:
+    - Python 3.8+
+    - tkinter (GUI框架)
+    - Pillow (图像处理)
+    - JSON (配置管理)
+    
+    功能特性:
+    - 支持多格式图片导入
+    - 实时图片预览
+    - 基础水印设置界面
+    - 配置持久化存储
+    - 日志记录系统
+    
+    下一步: 实现文本水印渲染和导出功能
+
+[1mdiff --git a/main.py b/main.py[m
+[1mnew file mode 100644[m
+[1mindex 0000000..c6a5a2f[m
+[1m--- /dev/null[m
+[1m+++ b/main.py[m
+[36m@@ -0,0 +1,46 @@[m
+[32m+[m[32m#!/usr/bin/env python3[m[41m[m
+[32m+[m[32m# -*- coding: utf-8 -*-[m[41m[m
+[32m+[m[32m"""[m[41m[m
+[32m+[m[32m水印处理本地应用主程序入口[m[41m[m
+[32m+[m[32mWatermark Localized Application[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m作者: GrayParrot116[m[41m[m
+[32m+[m[32m邮箱: 571125369@qq.com[m[41m[m
+[32m+[m[32m版本: 1.0.0[m[41m[m
+[32m+[m[32m"""[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32mimport sys[m[41m[m
+[32m+[m[32mimport os[m[41m[m
+[32m+[m[32mfrom pathlib import Path[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m# 添加项目根目录到 Python 路径[m[41m[m
+[32m+[m[32mproject_root = Path(__file__).parent[m[41m[m
+[32m+[m[32msys.path.insert(0, str(project_root))[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32mfrom src.gui.main_window import MainWindow[m[41m[m
+[32m+[m[32mfrom src.core.config_manager import ConfigManager[m[41m[m
+[32m+[m[32mfrom src.utils.logger import setup_logger[m[41m[m
+[32m+[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32mdef main():[m[41m[m
+[32m+[m[32m    """主程序入口函数"""[m[41m[m
+[32m+[m[32m    try:[m[41m[m
+[32m+[m[32m        # 设置日志[m[41m[m
+[32m+[m[32m        logger = setup_logger()[m[41m[m
+[32m+[m[32m        logger.info("启动水印处理应用...")[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        # 初始化配置管理器[m[41m[m
+[32m+[m[32m        config_manager = ConfigManager()[m[41m[m
+[32m+[m[32m        config_manager.load_config()[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        # 创建并运行主窗口[m[41m[m
+[32m+[m[32m        app = MainWindow(config_manager)[m[41m[m
+[32m+[m[32m        app.run()[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m    except Exception as e:[m[41m[m
+[32m+[m[32m        print(f"程序启动失败: {e}")[m[41m[m
+[32m+[m[32m        sys.exit(1)[m[41m[m
+[32m+[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32mif __name__ == "__main__":[m[41m[m
+[32m+[m[32m    main()[m[41m[m
+[1mdiff --git a/requirements.txt b/requirements.txt[m
+[1mnew file mode 100644[m
+[1mindex 0000000..fbc0b82[m
+[1m--- /dev/null[m
+[1m+++ b/requirements.txt[m
+[36m@@ -0,0 +1,37 @@[m
+[32m+[m[32m# 图像处理库[m[41m[m
+[32m+[m[32mPillow>=10.0.0[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m# GUI 框架[m[41m[m
+[32m+[m[32mtkinter-tooltip>=2.0.0[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m# 文件处理[m[41m[m
+[32m+[m[32mpathlib2>=2.3.7[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m# 配置文件处理[m[41m[m
+[32m+[m[32mPyYAML>=6.0[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m# 开发工具[m[41m[m
+[32m+[m[32mpytest>=7.0.0[m[41m[m
+[32m+[m[32mpytest-cov>=4.0.0[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m# 打包工具[m[41m[m
+[32m+[m[32mpyinstaller>=5.0.0[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m# 图像格式支持[m[41m[m
+[32m+[m[32mimageio>=2.25.0[m[41m[m
+[32m+[m[32mimageio-ffmpeg>=0.4.8[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m# 字体处理[m[41m[m
+[32m+[m[32mfonttools>=4.40.0[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m# 颜色处理[m[41m[m
+[32m+[m[32mcolorsys[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m# 系统工具[m[41m[m
+[32m+[m[32mpsutil>=5.9.0[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m# 日志处理[m[41m[m
+[32m+[m[32mloguru>=0.7.0[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m# 类型提示[m[41m[m
+[32m+[m[32mtyping-extensions>=4.0.0[m[41m[m
+[1mdiff --git a/src/__init__.py b/src/__init__.py[m
+[1mnew file mode 100644[m
+[1mindex 0000000..e953c89[m
+[1m--- /dev/null[m
+[1m+++ b/src/__init__.py[m
+[36m@@ -0,0 +1,6 @@[m
+[32m+[m[32m#!/usr/bin/env python3[m[41m[m
+[32m+[m[32m# -*- coding: utf-8 -*-[m[41m[m
+[32m+[m[32m"""[m[41m[m
+[32m+[m[32m水印处理本地应用源代码包[m[41m[m
+[32m+[m[32mWatermark Localized Application Source Package[m[41m[m
+[32m+[m[32m"""[m[41m[m
+[1mdiff --git a/src/config/__init__.py b/src/config/__init__.py[m
+[1mnew file mode 100644[m
+[1mindex 0000000..568aeba[m
+[1m--- /dev/null[m
+[1m+++ b/src/config/__init__.py[m
+[36m@@ -0,0 +1,8 @@[m
+[32m+[m[32m#!/usr/bin/env python3[m[41m[m
+[32m+[m[32m# -*- coding: utf-8 -*-[m[41m[m
+[32m+[m[32m"""[m[41m[m
+[32m+[m[32m配置模块[m[41m[m
+[32m+[m[32mConfig Module[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m应用程序配置相关模块[m[41m[m
+[32m+[m[32m"""[m[41m[m
+[1mdiff --git a/src/core/__init__.py b/src/core/__init__.py[m
+[1mnew file mode 100644[m
+[1mindex 0000000..e122929[m
+[1m--- /dev/null[m
+[1m+++ b/src/core/__init__.py[m
+[36m@@ -0,0 +1,12 @@[m
+[32m+[m[32m#!/usr/bin/env python3[m[41m[m
+[32m+[m[32m# -*- coding: utf-8 -*-[m[41m[m
+[32m+[m[32m"""[m[41m[m
+[32m+[m[32m核心模块[m[41m[m
+[32m+[m[32mCore Module[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m应用程序核心功能模块[m[41m[m
+[32m+[m[32m"""[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32mfrom .config_manager import ConfigManager[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m__all__ = ['ConfigManager'][m[41m[m
+[1mdiff --git a/src/core/config_manager.py b/src/core/config_manager.py[m
+[1mnew file mode 100644[m
+[1mindex 0000000..5eced40[m
+[1m--- /dev/null[m
+[1m+++ b/src/core/config_manager.py[m
+[36m@@ -0,0 +1,112 @@[m
+[32m+[m[32m#!/usr/bin/env python3[m[41m[m
+[32m+[m[32m# -*- coding: utf-8 -*-[m[41m[m
+[32m+[m[32m"""[m[41m[m
+[32m+[m[32m配置管理器[m[41m[m
+[32m+[m[32mConfiguration Manager[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m负责管理应用程序的配置文件和设置[m[41m[m
+[32m+[m[32m"""[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32mimport json[m[41m[m
+[32m+[m[32mimport os[m[41m[m
+[32m+[m[32mfrom pathlib import Path[m[41m[m
+[32m+[m[32mfrom typing import Dict, Any, Optional[m[41m[m
+[32m+[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32mclass ConfigManager:[m[41m[m
+[32m+[m[32m    """配置管理器类"""[m[41m[m
+[32m+[m[41m    [m
+[32m+[m[32m    def __init__(self):[m[41m[m
+[32m+[m[32m        """初始化配置管理器"""[m[41m[m
+[32m+[m[32m        self.config_dir = Path.home() / ".watermark_localized"[m[41m[m
+[32m+[m[32m        self.config_file = self.config_dir / "config.json"[m[41m[m
+[32m+[m[32m        self.config = self._get_default_config()[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        # 确保配置目录存在[m[41m[m
+[32m+[m[32m        self.config_dir.mkdir(exist_ok=True)[m[41m[m
+[32m+[m[41m    [m
+[32m+[m[32m    def _get_default_config(self) -> Dict[str, Any]:[m[41m[m
+[32m+[m[32m        """获取默认配置"""[m[41m[m
+[32m+[m[32m        return {[m[41m[m
+[32m+[m[32m            "app": {[m[41m[m
+[32m+[m[32m                "name": "水印处理本地应用",[m[41m[m
+[32m+[m[32m                "version": "1.0.0",[m[41m[m
+[32m+[m[32m                "language": "zh_CN"[m[41m[m
+[32m+[m[32m            },[m[41m[m
+[32m+[m[32m            "file": {[m[41m[m
+[32m+[m[32m                "supported_formats": ["jpg", "jpeg", "png", "bmp", "tiff"],[m[41m[m
+[32m+[m[32m                "output_format": "png",[m[41m[m
+[32m+[m[32m                "quality": 95,[m[41m[m
+[32m+[m[32m                "max_image_size": 4096[m[41m[m
+[32m+[m[32m            },[m[41m[m
+[32m+[m[32m            "watermark": {[m[41m[m
+[32m+[m[32m                "text": "水印",[m[41m[m
+[32m+[m[32m                "font_size": 24,[m[41m[m
+[32m+[m[32m                "opacity": 0.7,[m[41m[m
+[32m+[m[32m                "position": "bottom_right",[m[41m[m
+[32m+[m[32m                "color": "#FFFFFF"[m[41m[m
+[32m+[m[32m            },[m[41m[m
+[32m+[m[32m            "ui": {[m[41m[m
+[32m+[m[32m                "window_size": [1200, 800],[m[41m[m
+[32m+[m[32m                "theme": "light",[m[41m[m
+[32m+[m[32m                "show_thumbnails": True[m[41m[m
+[32m+[m[32m            },[m[41m[m
+[32m+[m[32m            "export": {[m[41m[m
+[32m+[m[32m                "naming_rule": "original",[m[41m[m
+[32m+[m[32m                "prefix": "wm_",[m[41m[m
+[32m+[m[32m                "suffix": "_watermarked",[m[41m[m
+[32m+[m[32m                "output_dir": ""[m[41m[m
+[32m+[m[32m            }[m[41m[m
+[32m+[m[32m        }[m[41m[m
+[32m+[m[41m    [m
+[32m+[m[32m    def load_config(self) -> bool:[m[41m[m
+[32m+[m[32m        """加载配置文件"""[m[41m[m
+[32m+[m[32m        try:[m[41m[m
+[32m+[m[32m            if self.config_file.exists():[m[41m[m
+[32m+[m[32m                with open(self.config_file, 'r', encoding='utf-8') as f:[m[41m[m
+[32m+[m[32m                    loaded_config = json.load(f)[m[41m[m
+[32m+[m[32m                    self.config.update(loaded_config)[m[41m[m
+[32m+[m[32m                return True[m[41m[m
+[32m+[m[32m        except Exception as e:[m[41m[m
+[32m+[m[32m            print(f"加载配置文件失败: {e}")[m[41m[m
+[32m+[m[32m        return False[m[41m[m
+[32m+[m[41m    [m
+[32m+[m[32m    def save_config(self) -> bool:[m[41m[m
+[32m+[m[32m        """保存配置文件"""[m[41m[m
+[32m+[m[32m        try:[m[41m[m
+[32m+[m[32m            with open(self.config_file, 'w', encoding='utf-8') as f:[m[41m[m
+[32m+[m[32m                json.dump(self.config, f, ensure_ascii=False, indent=2)[m[41m[m
+[32m+[m[32m            return True[m[41m[m
+[32m+[m[32m        except Exception as e:[m[41m[m
+[32m+[m[32m            print(f"保存配置文件失败: {e}")[m[41m[m
+[32m+[m[32m            return False[m[41m[m
+[32m+[m[41m    [m
+[32m+[m[32m    def get(self, key: str, default: Any = None) -> Any:[m[41m[m
+[32m+[m[32m        """获取配置值"""[m[41m[m
+[32m+[m[32m        keys = key.split('.')[m[41m[m
+[32m+[m[32m        value = self.config[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        for k in keys:[m[41m[m
+[32m+[m[32m            if isinstance(value, dict) and k in value:[m[41m[m
+[32m+[m[32m                value = value[k][m[41m[m
+[32m+[m[32m            else:[m[41m[m
+[32m+[m[32m                return default[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        return value[m[41m[m
+[32m+[m[41m    [m
+[32m+[m[32m    def set(self, key: str, value: Any) -> None:[m[41m[m
+[32m+[m[32m        """设置配置值"""[m[41m[m
+[32m+[m[32m        keys = key.split('.')[m[41m[m
+[32m+[m[32m        config = self.config[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        for k in keys[:-1]:[m[41m[m
+[32m+[m[32m            if k not in config:[m[41m[m
+[32m+[m[32m                config[k] = {}[m[41m[m
+[32m+[m[32m            config = config[k][m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        config[keys[-1]] = value[m[41m[m
+[32m+[m[41m    [m
+[32m+[m[32m    def reset_to_default(self) -> None:[m[41m[m
+[32m+[m[32m        """重置为默认配置"""[m[41m[m
+[32m+[m[32m        self.config = self._get_default_config()[m[41m[m
+[32m+[m[32m        self.save_config()[m[41m[m
+[1mdiff --git a/src/gui/__init__.py b/src/gui/__init__.py[m
+[1mnew file mode 100644[m
+[1mindex 0000000..bc2e09a[m
+[1m--- /dev/null[m
+[1m+++ b/src/gui/__init__.py[m
+[36m@@ -0,0 +1,12 @@[m
+[32m+[m[32m#!/usr/bin/env python3[m[41m[m
+[32m+[m[32m# -*- coding: utf-8 -*-[m[41m[m
+[32m+[m[32m"""[m[41m[m
+[32m+[m[32mGUI 模块[m[41m[m
+[32m+[m[32mGUI Module[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m图形用户界面相关模块[m[41m[m
+[32m+[m[32m"""[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32mfrom .main_window import MainWindow[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m__all__ = ['MainWindow'][m[41m[m
+[1mdiff --git a/src/gui/main_window.py b/src/gui/main_window.py[m
+[1mnew file mode 100644[m
+[1mindex 0000000..ecbbe90[m
+[1m--- /dev/null[m
+[1m+++ b/src/gui/main_window.py[m
+[36m@@ -0,0 +1,356 @@[m
+[32m+[m[32m#!/usr/bin/env python3[m[41m[m
+[32m+[m[32m# -*- coding: utf-8 -*-[m[41m[m
+[32m+[m[32m"""[m[41m[m
+[32m+[m[32m主窗口类[m[41m[m
+[32m+[m[32mMain Window Class[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m应用程序的主界面框架[m[41m[m
+[32m+[m[32m"""[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32mimport tkinter as tk[m[41m[m
+[32m+[m[32mfrom tkinter import ttk, filedialog, messagebox[m[41m[m
+[32m+[m[32mfrom PIL import Image, ImageTk[m[41m[m
+[32m+[m[32mfrom pathlib import Path[m[41m[m
+[32m+[m[32mfrom typing import List, Optional[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32mfrom ..core.config_manager import ConfigManager[m[41m[m
+[32m+[m[32mfrom ..utils.logger import setup_logger[m[41m[m
+[32m+[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32mclass MainWindow:[m[41m[m
+[32m+[m[32m    """主窗口类"""[m[41m[m
+[32m+[m[41m    [m
+[32m+[m[32m    def __init__(self, config_manager: ConfigManager):[m[41m[m
+[32m+[m[32m        """初始化主窗口"""[m[41m[m
+[32m+[m[32m        self.config_manager = config_manager[m[41m[m
+[32m+[m[32m        self.logger = setup_logger()[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        # 创建主窗口[m[41m[m
+[32m+[m[32m        self.root = tk.Tk()[m[41m[m
+[32m+[m[32m        self.setup_window()[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        # 初始化变量[m[41m[m
+[32m+[m[32m        self.image_list: List[str] = [][m[41m[m
+[32m+[m[32m        self.current_image: Optional[str] = None[m[41m[m
+[32m+[m[32m        self.preview_image: Optional[Image.Image] = None[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        # 创建界面[m[41m[m
+[32m+[m[32m        self.create_menu()[m[41m[m
+[32m+[m[32m        self.create_toolbar()[m[41m[m
+[32m+[m[32m        self.create_main_content()[m[41m[m
+[32m+[m[32m        self.create_status_bar()[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        self.logger.info("主窗口初始化完成")[m[41m[m
+[32m+[m[41m    [m
+[32m+[m[32m    def setup_window(self):[m[41m[m
+[32m+[m[32m        """设置主窗口属性"""[m[41m[m
+[32m+[m[32m        self.root.title("水印处理本地应用 v1.0.0")[m[41m[m
+[32m+[m[32m        self.root.geometry("1200x800")[m[41m[m
+[32m+[m[32m        self.root.minsize(800, 600)[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        # 设置窗口图标（如果有的话）[m[41m[m
+[32m+[m[32m        # self.root.iconbitmap("assets/icons/app.ico")[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        # 设置关闭事件[m[41m[m
+[32m+[m[32m        self.root.protocol("WM_DELETE_WINDOW", self.on_closing)[m[41m[m
+[32m+[m[41m    [m
+[32m+[m[32m    def create_menu(self):[m[41m[m
+[32m+[m[32m        """创建菜单栏"""[m[41m[m
+[32m+[m[32m        menubar = tk.Menu(self.root)[m[41m[m
+[32m+[m[32m        self.root.config(menu=menubar)[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        # 文件菜单[m[41m[m
+[32m+[m[32m        file_menu = tk.Menu(menubar, tearoff=0)[m[41m[m
+[32m+[m[32m        menubar.add_cascade(label="文件", menu=file_menu)[m[41m[m
+[32m+[m[32m        file_menu.add_command(label="导入图片", command=self.import_images)[m[41m[m
+[32m+[m[32m        file_menu.add_command(label="导入文件夹", command=self.import_folder)[m[41m[m
+[32m+[m[32m        file_menu.add_separator()[m[41m[m
+[32m+[m[32m        file_menu.add_command(label="导出图片", command=self.export_images)[m[41m[m
+[32m+[m[32m        file_menu.add_separator()[m[41m[m
+[32m+[m[32m        file_menu.add_command(label="退出", command=self.on_closing)[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        # 编辑菜单[m[41m[m
+[32m+[m[32m        edit_menu = tk.Menu(menubar, tearoff=0)[m[41m[m
+[32m+[m[32m        menubar.add_cascade(label="编辑", menu=edit_menu)[m[41m[m
+[32m+[m[32m        edit_menu.add_command(label="清除列表", command=self.clear_image_list)[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        # 视图菜单[m[41m[m
+[32m+[m[32m        view_menu = tk.Menu(menubar, tearoff=0)[m[41m[m
+[32m+[m[32m        menubar.add_cascade(label="视图", menu=view_menu)[m[41m[m
+[32m+[m[32m        view_menu.add_command(label="重置布局", command=self.reset_layout)[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        # 帮助菜单[m[41m[m
+[32m+[m[32m        help_menu = tk.Menu(menubar, tearoff=0)[m[41m[m
+[32m+[m[32m        menubar.add_cascade(label="帮助", menu=help_menu)[m[41m[m
+[32m+[m[32m        help_menu.add_command(label="关于", command=self.show_about)[m[41m[m
+[32m+[m[41m    [m
+[32m+[m[32m    def create_toolbar(self):[m[41m[m
+[32m+[m[32m        """创建工具栏"""[m[41m[m
+[32m+[m[32m        toolbar = ttk.Frame(self.root)[m[41m[m
+[32m+[m[32m        toolbar.pack(side=tk.TOP, fill=tk.X, padx=5, pady=5)[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        # 导入按钮[m[41m[m
+[32m+[m[32m        ttk.Button(toolbar, text="导入图片", command=self.import_images).pack(side=tk.LEFT, padx=2)[m[41m[m
+[32m+[m[32m        ttk.Button(toolbar, text="导入文件夹", command=self.import_folder).pack(side=tk.LEFT, padx=2)[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        # 分隔符[m[41m[m
+[32m+[m[32m        ttk.Separator(toolbar, orient=tk.VERTICAL).pack(side=tk.LEFT, fill=tk.Y, padx=5)[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        # 导出按钮[m[41m[m
+[32m+[m[32m        ttk.Button(toolbar, text="导出图片", command=self.export_images).pack(side=tk.LEFT, padx=2)[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        # 分隔符[m[41m[m
+[32m+[m[32m        ttk.Separator(toolbar, orient=tk.VERTICAL).pack(side=tk.LEFT, fill=tk.Y, padx=5)[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        # 其他工具[m[41m[m
+[32m+[m[32m        ttk.Button(toolbar, text="清除列表", command=self.clear_image_list).pack(side=tk.LEFT, padx=2)[m[41m[m
+[32m+[m[41m    [m
+[32m+[m[32m    def create_main_content(self):[m[41m[m
+[32m+[m[32m        """创建主要内容区域"""[m[41m[m
+[32m+[m[32m        # 创建主框架[m[41m[m
+[32m+[m[32m        main_frame = ttk.Frame(self.root)[m[41m[m
+[32m+[m[32m        main_frame.pack(fill=tk.BOTH, expand=True, padx=5, pady=5)[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        # 左侧：图片列表[m[41m[m
+[32m+[m[32m        left_frame = ttk.LabelFrame(main_frame, text="图片列表")[m[41m[m
+[32m+[m[32m        left_frame.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(0, 5))[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        # 图片列表[m[41m[m
+[32m+[m[32m        self.image_listbox = tk.Listbox(left_frame)[m[41m[m
+[32m+[m[32m        self.image_listbox.pack(fill=tk.BOTH, expand=True, padx=5, pady=5)[m[41m[m
+[32m+[m[32m        self.image_listbox.bind('<<ListboxSelect>>', self.on_image_select)[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        # 右侧：预览和设置[m[41m[m
+[32m+[m[32m        right_frame = ttk.Frame(main_frame)[m[41m[m
+[32m+[m[32m        right_frame.pack(side=tk.RIGHT, fill=tk.BOTH, expand=True)[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        # 预览区域[m[41m[m
+[32m+[m[32m        preview_frame = ttk.LabelFrame(right_frame, text="预览")[m[41m[m
+[32m+[m[32m        preview_frame.pack(fill=tk.BOTH, expand=True, padx=(0, 0), pady=(0, 5))[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        self.preview_label = ttk.Label(preview_frame, text="请选择图片进行预览",[m[41m [m
+[32m+[m[32m                                     anchor=tk.CENTER)[m[41m[m
+[32m+[m[32m        self.preview_label.pack(fill=tk.BOTH, expand=True, padx=5, pady=5)[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        # 设置区域[m[41m[m
+[32m+[m[32m        settings_frame = ttk.LabelFrame(right_frame, text="水印设置")[m[41m[m
+[32m+[m[32m        settings_frame.pack(fill=tk.X, padx=(0, 0))[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        self.create_watermark_settings(settings_frame)[m[41m[m
+[32m+[m[41m    [m
+[32m+[m[32m    def create_watermark_settings(self, parent):[m[41m[m
+[32m+[m[32m        """创建水印设置面板"""[m[41m[m
+[32m+[m[32m        # 文本水印设置[m[41m[m
+[32m+[m[32m        ttk.Label(parent, text="文本水印:").pack(anchor=tk.W, padx=5, pady=(5, 0))[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        text_frame = ttk.Frame(parent)[m[41m[m
+[32m+[m[32m        text_frame.pack(fill=tk.X, padx=5, pady=2)[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        ttk.Label(text_frame, text="文本:").pack(side=tk.LEFT)[m[41m[m
+[32m+[m[32m        self.watermark_text = tk.StringVar(value="水印")[m[41m[m
+[32m+[m[32m        ttk.Entry(text_frame, textvariable=self.watermark_text, width=20).pack(side=tk.LEFT, padx=(5, 0))[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        # 透明度设置[m[41m[m
+[32m+[m[32m        ttk.Label(parent, text="透明度:").pack(anchor=tk.W, padx=5, pady=(10, 0))[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        opacity_frame = ttk.Frame(parent)[m[41m[m
+[32m+[m[32m        opacity_frame.pack(fill=tk.X, padx=5, pady=2)[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        self.opacity_var = tk.IntVar(value=70)[m[41m[m
+[32m+[m[32m        self.opacity_scale = ttk.Scale(opacity_frame, from_=0, to=100,[m[41m [m
+[32m+[m[32m                                     variable=self.opacity_var, orient=tk.HORIZONTAL)[m[41m[m
+[32m+[m[32m        self.opacity_scale.pack(side=tk.LEFT, fill=tk.X, expand=True)[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        self.opacity_label = ttk.Label(opacity_frame, text="70%")[m[41m[m
+[32m+[m[32m        self.opacity_label.pack(side=tk.RIGHT, padx=(5, 0))[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        # 绑定透明度变化事件[m[41m[m
+[32m+[m[32m        self.opacity_var.trace('w', self.on_opacity_change)[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        # 位置设置[m[41m[m
+[32m+[m[32m        ttk.Label(parent, text="位置:").pack(anchor=tk.W, padx=5, pady=(10, 0))[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        position_frame = ttk.Frame(parent)[m[41m[m
+[32m+[m[32m        position_frame.pack(fill=tk.X, padx=5, pady=2)[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        positions = ["左上", "中上", "右上", "左中", "中心", "右中", "左下", "中下", "右下"][m[41m[m
+[32m+[m[32m        self.position_var = tk.StringVar(value="右下")[m[41m[m
+[32m+[m[32m        position_combo = ttk.Combobox(position_frame, textvariable=self.position_var,[m[41m [m
+[32m+[m[32m                                    values=positions, state="readonly", width=15)[m[41m[m
+[32m+[m[32m        position_combo.pack(side=tk.LEFT)[m[41m[m
+[32m+[m[41m    [m
+[32m+[m[32m    def create_status_bar(self):[m[41m[m
+[32m+[m[32m        """创建状态栏"""[m[41m[m
+[32m+[m[32m        self.status_bar = ttk.Frame(self.root)[m[41m[m
+[32m+[m[32m        self.status_bar.pack(side=tk.BOTTOM, fill=tk.X)[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        self.status_label = ttk.Label(self.status_bar, text="就绪")[m[41m[m
+[32m+[m[32m        self.status_label.pack(side=tk.LEFT, padx=5)[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        # 图片计数[m[41m[m
+[32m+[m[32m        self.count_label = ttk.Label(self.status_bar, text="图片数量: 0")[m[41m[m
+[32m+[m[32m        self.count_label.pack(side=tk.RIGHT, padx=5)[m[41m[m
+[32m+[m[41m    [m
+[32m+[m[32m    def import_images(self):[m[41m[m
+[32m+[m[32m        """导入图片"""[m[41m[m
+[32m+[m[32m        filetypes = [[m[41m[m
+[32m+[m[32m            ("图片文件", "*.jpg *.jpeg *.png *.bmp *.tiff"),[m[41m[m
+[32m+[m[32m            ("JPEG 文件", "*.jpg *.jpeg"),[m[41m[m
+[32m+[m[32m            ("PNG 文件", "*.png"),[m[41m[m
+[32m+[m[32m            ("所有文件", "*.*")[m[41m[m
+[32m+[m[32m        ][m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        files = filedialog.askopenfilenames([m[41m[m
+[32m+[m[32m            title="选择图片文件",[m[41m[m
+[32m+[m[32m            filetypes=filetypes[m[41m[m
+[32m+[m[32m        )[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        if files:[m[41m[m
+[32m+[m[32m            self.add_images_to_list(files)[m[41m[m
+[32m+[m[32m            self.update_status(f"导入了 {len(files)} 张图片")[m[41m[m
+[32m+[m[41m    [m
+[32m+[m[32m    def import_folder(self):[m[41m[m
+[32m+[m[32m        """导入文件夹"""[m[41m[m
+[32m+[m[32m        folder = filedialog.askdirectory(title="选择图片文件夹")[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        if folder:[m[41m[m
+[32m+[m[32m            folder_path = Path(folder)[m[41m[m
+[32m+[m[32m            supported_formats = ['.jpg', '.jpeg', '.png', '.bmp', '.tiff'][m[41m[m
+[32m+[m[41m            [m
+[32m+[m[32m            image_files = [][m[41m[m
+[32m+[m[32m            for file_path in folder_path.iterdir():[m[41m[m
+[32m+[m[32m                if file_path.is_file() and file_path.suffix.lower() in supported_formats:[m[41m[m
+[32m+[m[32m                    image_files.append(str(file_path))[m[41m[m
+[32m+[m[41m            [m
+[32m+[m[32m            if image_files:[m[41m[m
+[32m+[m[32m                self.add_images_to_list(image_files)[m[41m[m
+[32m+[m[32m                self.update_status(f"从文件夹导入了 {len(image_files)} 张图片")[m[41m[m
+[32m+[m[32m            else:[m[41m[m
+[32m+[m[32m                messagebox.showwarning("警告", "所选文件夹中没有找到支持的图片格式")[m[41m[m
+[32m+[m[41m    [m
+[32m+[m[32m    def add_images_to_list(self, files: List[str]):[m[41m[m
+[32m+[m[32m        """添加图片到列表"""[m[41m[m
+[32m+[m[32m        for file_path in files:[m[41m[m
+[32m+[m[32m            if file_path not in self.image_list:[m[41m[m
+[32m+[m[32m                self.image_list.append(file_path)[m[41m[m
+[32m+[m[32m                filename = Path(file_path).name[m[41m[m
+[32m+[m[32m                self.image_listbox.insert(tk.END, filename)[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        self.update_image_count()[m[41m[m
+[32m+[m[41m    [m
+[32m+[m[32m    def clear_image_list(self):[m[41m[m
+[32m+[m[32m        """清除图片列表"""[m[41m[m
+[32m+[m[32m        if self.image_list:[m[41m[m
+[32m+[m[32m            result = messagebox.askyesno("确认", "确定要清除所有图片吗？")[m[41m[m
+[32m+[m[32m            if result:[m[41m[m
+[32m+[m[32m                self.image_list.clear()[m[41m[m
+[32m+[m[32m                self.image_listbox.delete(0, tk.END)[m[41m[m
+[32m+[m[32m                self.current_image = None[m[41m[m
+[32m+[m[32m                self.preview_label.config(image="", text="请选择图片进行预览")[m[41m[m
+[32m+[m[32m                self.update_image_count()[m[41m[m
+[32m+[m[32m                self.update_status("图片列表已清除")[m[41m[m
+[32m+[m[41m    [m
+[32m+[m[32m    def on_image_select(self, event):[m[41m[m
+[32m+[m[32m        """图片选择事件"""[m[41m[m
+[32m+[m[32m        selection = self.image_listbox.curselection()[m[41m[m
+[32m+[m[32m        if selection:[m[41m[m
+[32m+[m[32m            index = selection[0][m[41m[m
+[32m+[m[32m            if 0 <= index < len(self.image_list):[m[41m[m
+[32m+[m[32m                self.current_image = self.image_list[index][m[41m[m
+[32m+[m[32m                self.load_preview_image()[m[41m[m
+[32m+[m[41m    [m
+[32m+[m[32m    def load_preview_image(self):[m[41m[m
+[32m+[m[32m        """加载预览图片"""[m[41m[m
+[32m+[m[32m        if not self.current_image:[m[41m[m
+[32m+[m[32m            return[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        try:[m[41m[m
+[32m+[m[32m            # 加载图片[m[41m[m
+[32m+[m[32m            image = Image.open(self.current_image)[m[41m[m
+[32m+[m[41m            [m
+[32m+[m[32m            # 计算缩放比例，保持宽高比[m[41m[m
+[32m+[m[32m            max_size = 400[m[41m[m
+[32m+[m[32m            width, height = image.size[m[41m[m
+[32m+[m[41m            [m
+[32m+[m[32m            if width > height:[m[41m[m
+[32m+[m[32m                new_width = max_size[m[41m[m
+[32m+[m[32m                new_height = int(height * max_size / width)[m[41m[m
+[32m+[m[32m            else:[m[41m[m
+[32m+[m[32m                new_height = max_size[m[41m[m
+[32m+[m[32m                new_width = int(width * max_size / height)[m[41m[m
+[32m+[m[41m            [m
+[32m+[m[32m            # 缩放图片[m[41m[m
+[32m+[m[32m            image = image.resize((new_width, new_height), Image.Resampling.LANCZOS)[m[41m[m
+[32m+[m[41m            [m
+[32m+[m[32m            # 转换为 PhotoImage[m[41m[m
+[32m+[m[32m            self.preview_image = ImageTk.PhotoImage(image)[m[41m[m
+[32m+[m[41m            [m
+[32m+[m[32m            # 显示预览[m[41m[m
+[32m+[m[32m            self.preview_label.config(image=self.preview_image, text="")[m[41m[m
+[32m+[m[41m            [m
+[32m+[m[32m            self.update_status(f"预览: {Path(self.current_image).name}")[m[41m[m
+[32m+[m[41m            [m
+[32m+[m[32m        except Exception as e:[m[41m[m
+[32m+[m[32m            self.logger.error(f"加载预览图片失败: {e}")[m[41m[m
+[32m+[m[32m            messagebox.showerror("错误", f"无法加载图片: {e}")[m[41m[m
+[32m+[m[41m    [m
+[32m+[m[32m    def export_images(self):[m[41m[m
+[32m+[m[32m        """导出图片"""[m[41m[m
+[32m+[m[32m        if not self.image_list:[m[41m[m
+[32m+[m[32m            messagebox.showwarning("警告", "请先导入图片")[m[41m[m
+[32m+[m[32m            return[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        # 选择输出文件夹[m[41m[m
+[32m+[m[32m        output_dir = filedialog.askdirectory(title="选择输出文件夹")[m[41m[m
+[32m+[m[32m        if not output_dir:[m[41m[m
+[32m+[m[32m            return[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        self.update_status("导出功能开发中...")[m[41m[m
+[32m+[m[32m        messagebox.showinfo("提示", "导出功能正在开发中，敬请期待！")[m[41m[m
+[32m+[m[41m    [m
+[32m+[m[32m    def on_opacity_change(self, *args):[m[41m[m
+[32m+[m[32m        """透明度变化事件"""[m[41m[m
+[32m+[m[32m        opacity = self.opacity_var.get()[m[41m[m
+[32m+[m[32m        self.opacity_label.config(text=f"{opacity}%")[m[41m[m
+[32m+[m[41m    [m
+[32m+[m[32m    def update_status(self, message: str):[m[41m[m
+[32m+[m[32m        """更新状态栏"""[m[41m[m
+[32m+[m[32m        self.status_label.config(text=message)[m[41m[m
+[32m+[m[32m        self.root.update_idletasks()[m[41m[m
+[32m+[m[41m    [m
+[32m+[m[32m    def update_image_count(self):[m[41m[m
+[32m+[m[32m        """更新图片计数"""[m[41m[m
+[32m+[m[32m        count = len(self.image_list)[m[41m[m
+[32m+[m[32m        self.count_label.config(text=f"图片数量: {count}")[m[41m[m
+[32m+[m[41m    [m
+[32m+[m[32m    def reset_layout(self):[m[41m[m
+[32m+[m[32m        """重置布局"""[m[41m[m
+[32m+[m[32m        self.root.geometry("1200x800")[m[41m[m
+[32m+[m[32m        self.update_status("布局已重置")[m[41m[m
+[32m+[m[41m    [m
+[32m+[m[32m    def show_about(self):[m[41m[m
+[32m+[m[32m        """显示关于对话框"""[m[41m[m
+[32m+[m[32m        about_text = """水印处理本地应用 v1.0.0[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m一个基于 Python 开发的本地水印处理应用，[m[41m[m
+[32m+[m[32m支持批量添加文本和图片水印。[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m开发者: GrayParrot116[m[41m[m
+[32m+[m[32m邮箱: 571125369@qq.com[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m© 2025 All Rights Reserved"""[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        messagebox.showinfo("关于", about_text)[m[41m[m
+[32m+[m[41m    [m
+[32m+[m[32m    def on_closing(self):[m[41m[m
+[32m+[m[32m        """窗口关闭事件"""[m[41m[m
+[32m+[m[32m        # 保存配置[m[41m[m
+[32m+[m[32m        self.config_manager.save_config()[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        # 关闭窗口[m[41m[m
+[32m+[m[32m        self.root.destroy()[m[41m[m
+[32m+[m[41m    [m
+[32m+[m[32m    def run(self):[m[41m[m
+[32m+[m[32m        """运行应用程序"""[m[41m[m
+[32m+[m[32m        self.logger.info("启动应用程序")[m[41m[m
+[32m+[m[32m        self.root.mainloop()[m[41m[m
+[1mdiff --git a/src/utils/__init__.py b/src/utils/__init__.py[m
+[1mnew file mode 100644[m
+[1mindex 0000000..f59a028[m
+[1m--- /dev/null[m
+[1m+++ b/src/utils/__init__.py[m
+[36m@@ -0,0 +1,12 @@[m
+[32m+[m[32m#!/usr/bin/env python3[m[41m[m
+[32m+[m[32m# -*- coding: utf-8 -*-[m[41m[m
+[32m+[m[32m"""[m[41m[m
+[32m+[m[32m工具模块[m[41m[m
+[32m+[m[32mUtils Module[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m应用程序工具函数模块[m[41m[m
+[32m+[m[32m"""[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32mfrom .logger import setup_logger[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m__all__ = ['setup_logger'][m[41m[m
+[1mdiff --git a/src/utils/logger.py b/src/utils/logger.py[m
+[1mnew file mode 100644[m
+[1mindex 0000000..7122d4c[m
+[1m--- /dev/null[m
+[1m+++ b/src/utils/logger.py[m
+[36m@@ -0,0 +1,55 @@[m
+[32m+[m[32m#!/usr/bin/env python3[m[41m[m
+[32m+[m[32m# -*- coding: utf-8 -*-[m[41m[m
+[32m+[m[32m"""[m[41m[m
+[32m+[m[32m日志工具[m[41m[m
+[32m+[m[32mLogger Utility[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m提供应用程序的日志记录功能[m[41m[m
+[32m+[m[32m"""[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32mimport logging[m[41m[m
+[32m+[m[32mimport os[m[41m[m
+[32m+[m[32mfrom pathlib import Path[m[41m[m
+[32m+[m[32mfrom datetime import datetime[m[41m[m
+[32m+[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32mdef setup_logger(name: str = "watermark_app", level: int = logging.INFO) -> logging.Logger:[m[41m[m
+[32m+[m[32m    """设置并返回日志器"""[m[41m[m
+[32m+[m[41m    [m
+[32m+[m[32m    # 创建日志目录[m[41m[m
+[32m+[m[32m    log_dir = Path.home() / ".watermark_localized" / "logs"[m[41m[m
+[32m+[m[32m    log_dir.mkdir(parents=True, exist_ok=True)[m[41m[m
+[32m+[m[41m    [m
+[32m+[m[32m    # 创建日志文件路径[m[41m[m
+[32m+[m[32m    today = datetime.now().strftime("%Y-%m-%d")[m[41m[m
+[32m+[m[32m    log_file = log_dir / f"watermark_{today}.log"[m[41m[m
+[32m+[m[41m    [m
+[32m+[m[32m    # 创建日志器[m[41m[m
+[32m+[m[32m    logger = logging.getLogger(name)[m[41m[m
+[32m+[m[32m    logger.setLevel(level)[m[41m[m
+[32m+[m[41m    [m
+[32m+[m[32m    # 避免重复添加处理器[m[41m[m
+[32m+[m[32m    if logger.handlers:[m[41m[m
+[32m+[m[32m        return logger[m[41m[m
+[32m+[m[41m    [m
+[32m+[m[32m    # 创建格式化器[m[41m[m
+[32m+[m[32m    formatter = logging.Formatter([m[41m[m
+[32m+[m[32m        '%(asctime)s - %(name)s - %(levelname)s - %(message)s',[m[41m[m
+[32m+[m[32m        datefmt='%Y-%m-%d %H:%M:%S'[m[41m[m
+[32m+[m[32m    )[m[41m[m
+[32m+[m[41m    [m
+[32m+[m[32m    # 文件处理器[m[41m[m
+[32m+[m[32m    file_handler = logging.FileHandler(log_file, encoding='utf-8')[m[41m[m
+[32m+[m[32m    file_handler.setLevel(level)[m[41m[m
+[32m+[m[32m    file_handler.setFormatter(formatter)[m[41m[m
+[32m+[m[41m    [m
+[32m+[m[32m    # 控制台处理器[m[41m[m
+[32m+[m[32m    console_handler = logging.StreamHandler()[m[41m[m
+[32m+[m[32m    console_handler.setLevel(logging.INFO)[m[41m[m
+[32m+[m[32m    console_handler.setFormatter(formatter)[m[41m[m
+[32m+[m[41m    [m
+[32m+[m[32m    # 添加处理器到日志器[m[41m[m
+[32m+[m[32m    logger.addHandler(file_handler)[m[41m[m
+[32m+[m[32m    logger.addHandler(console_handler)[m[41m[m
+[32m+[m[41m    [m
+[32m+[m[32m    return logger[m[41m[m
+[1mdiff --git a/tests/__init__.py b/tests/__init__.py[m
+[1mnew file mode 100644[m
+[1mindex 0000000..62d0f91[m
+[1m--- /dev/null[m
+[1m+++ b/tests/__init__.py[m
+[36m@@ -0,0 +1,8 @@[m
+[32m+[m[32m#!/usr/bin/env python3[m[41m[m
+[32m+[m[32m# -*- coding: utf-8 -*-[m[41m[m
+[32m+[m[32m"""[m[41m[m
+[32m+[m[32m测试模块[m[41m[m
+[32m+[m[32mTests Module[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m应用程序测试相关模块[m[41m[m
+[32m+[m[32m"""[m[41m[m
+[1mdiff --git a/tests/test_format_support.py b/tests/test_format_support.py[m
+[1mnew file mode 100644[m
+[1mindex 0000000..5871c19[m
+[1m--- /dev/null[m
+[1m+++ b/tests/test_format_support.py[m
+[36m@@ -0,0 +1,90 @@[m
+[32m+[m[32m#!/usr/bin/env python3[m[41m[m
+[32m+[m[32m# -*- coding: utf-8 -*-[m[41m[m
+[32m+[m[32m"""[m[41m[m
+[32m+[m[32m文件格式支持测试[m[41m[m
+[32m+[m[32mFile Format Support Test[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m测试应用程序支持的图片格式[m[41m[m
+[32m+[m[32m"""[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32mimport sys[m[41m[m
+[32m+[m[32mfrom pathlib import Path[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32m# 添加项目根目录到路径[m[41m[m
+[32m+[m[32mproject_root = Path(__file__).parent.parent[m[41m[m
+[32m+[m[32msys.path.insert(0, str(project_root))[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32mfrom PIL import Image[m[41m[m
+[32m+[m[32mimport tempfile[m[41m[m
+[32m+[m[32mimport os[m[41m[m
+[32m+[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32mdef test_image_formats():[m[41m[m
+[32m+[m[32m    """测试支持的图片格式"""[m[41m[m
+[32m+[m[32m    print("测试图片格式支持...")[m[41m[m
+[32m+[m[41m    [m
+[32m+[m[32m    # 支持的格式[m[41m[m
+[32m+[m[32m    formats = ['JPEG', 'PNG', 'BMP', 'TIFF'][m[41m[m
+[32m+[m[41m    [m
+[32m+[m[32m    for format_name in formats:[m[41m[m
+[32m+[m[32m        try:[m[41m[m
+[32m+[m[32m            # 创建测试图片[m[41m[m
+[32m+[m[32m            test_image = Image.new('RGB', (100, 100), color='red')[m[41m[m
+[32m+[m[41m            [m
+[32m+[m[32m            with tempfile.NamedTemporaryFile(suffix=f'.{format_name.lower()}', delete=False) as tmp_file:[m[41m[m
+[32m+[m[32m                test_image.save(tmp_file.name, format=format_name)[m[41m[m
+[32m+[m[41m                [m
+[32m+[m[32m                # 尝试重新打开[m[41m[m
+[32m+[m[32m                loaded_image = Image.open(tmp_file.name)[m[41m[m
+[32m+[m[32m                print(f"✅ {format_name} 格式支持正常")[m[41m[m
+[32m+[m[41m                [m
+[32m+[m[32m                # 清理临时文件[m[41m[m
+[32m+[m[32m                os.unlink(tmp_file.name)[m[41m[m
+[32m+[m[41m                [m
+[32m+[m[32m        except Exception as e:[m[41m[m
+[32m+[m[32m            print(f"❌ {format_name} 格式支持异常: {e}")[m[41m[m
+[32m+[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32mdef test_image_operations():[m[41m[m
+[32m+[m[32m    """测试图片操作功能"""[m[41m[m
+[32m+[m[32m    print("\n测试图片操作功能...")[m[41m[m
+[32m+[m[41m    [m
+[32m+[m[32m    try:[m[41m[m
+[32m+[m[32m        # 创建测试图片[m[41m[m
+[32m+[m[32m        test_image = Image.new('RGB', (200, 200), color='blue')[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        # 测试缩放[m[41m[m
+[32m+[m[32m        resized = test_image.resize((100, 100), Image.Resampling.LANCZOS)[m[41m[m
+[32m+[m[32m        print("✅ 图片缩放功能正常")[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        # 测试格式转换[m[41m[m
+[32m+[m[32m        with tempfile.NamedTemporaryFile(suffix='.png', delete=False) as tmp_file:[m[41m[m
+[32m+[m[32m            resized.save(tmp_file.name, format='PNG')[m[41m[m
+[32m+[m[32m            loaded = Image.open(tmp_file.name)[m[41m[m
+[32m+[m[32m            print("✅ 图片格式转换功能正常")[m[41m[m
+[32m+[m[32m            os.unlink(tmp_file.name)[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m        # 测试透明度[m[41m[m
+[32m+[m[32m        rgba_image = Image.new('RGBA', (100, 100), color=(255, 0, 0, 128))[m[41m[m
+[32m+[m[32m        print("✅ 透明度支持正常")[m[41m[m
+[32m+[m[41m        [m
+[32m+[m[32m    except Exception as e:[m[41m[m
+[32m+[m[32m        print(f"❌ 图片操作功能异常: {e}")[m[41m[m
+[32m+[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32mdef main():[m[41m[m
+[32m+[m[32m    """主测试函数"""[m[41m[m
+[32m+[m[32m    print("=" * 50)[m[41m[m
+[32m+[m[32m    print("水印处理应用 - 文件格式支持测试")[m[41m[m
+[32m+[m[32m    print("=" * 50)[m[41m[m
+[32m+[m[41m    [m
+[32m+[m[32m    test_image_formats()[m[41m[m
+[32m+[m[32m    test_image_operations()[m[41m[m
+[32m+[m[41m    [m
+[32m+[m[32m    print("\n" + "=" * 50)[m[41m[m
+[32m+[m[32m    print("测试完成")[m[41m[m
+[32m+[m[32m    print("=" * 50)[m[41m[m
+[32m+[m[41m[m
+[32m+[m[41m[m
+[32m+[m[32mif __name__ == "__main__":[m[41m[m
+[32m+[m[32m    main()[m[41m[m

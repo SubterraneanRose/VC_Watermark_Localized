@@ -8,5 +8,6 @@ Core Module
 """
 
 from .config_manager import ConfigManager
+from .watermark_engine import WatermarkEngine
 
-__all__ = ['ConfigManager']
+__all__ = ['ConfigManager', 'WatermarkEngine']

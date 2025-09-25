@@ -14,7 +14,9 @@ from pathlib import Path
 from typing import List, Optional
 
 from ..core.config_manager import ConfigManager
+from ..core.watermark_engine import WatermarkEngine
 from ..utils.logger import setup_logger
+from ..utils.image_utils import ImageUtils
 
 
 class MainWindow:
@@ -24,6 +26,7 @@ class MainWindow:
         """初始化主窗口"""
         self.config_manager = config_manager
         self.logger = setup_logger()
+        self.watermark_engine = WatermarkEngine()
         
         # 创建主窗口
         self.root = tk.Tk()
@@ -33,6 +36,7 @@ class MainWindow:
         self.image_list: List[str] = []
         self.current_image: Optional[str] = None
         self.preview_image: Optional[Image.Image] = None
+        self.original_image: Optional[Image.Image] = None
         
         # 创建界面
         self.create_menu()
@@ -165,7 +169,10 @@ class MainWindow:
         self.opacity_label.pack(side=tk.RIGHT, padx=(5, 0))
         
         # 绑定透明度变化事件
-        self.opacity_var.trace('w', self.on_opacity_change)
+        self.opacity_var.trace('w', self.on_watermark_change)
+        
+        # 绑定文本变化事件
+        self.watermark_text.trace('w', self.on_watermark_change)
         
         # 位置设置
         ttk.Label(parent, text="位置:").pack(anchor=tk.W, padx=5, pady=(10, 0))
@@ -178,6 +185,9 @@ class MainWindow:
         position_combo = ttk.Combobox(position_frame, textvariable=self.position_var, 
                                     values=positions, state="readonly", width=15)
         position_combo.pack(side=tk.LEFT)
+        
+        # 绑定位置变化事件
+        self.position_var.trace('w', self.on_watermark_change)
     
     def create_status_bar(self):
         """创建状态栏"""
@@ -265,12 +275,42 @@ class MainWindow:
             return
         
         try:
-            # 加载图片
-            image = Image.open(self.current_image)
+            # 加载原始图片
+            self.original_image = Image.open(self.current_image)
+            
+            # 应用水印并生成预览
+            self.update_watermark_preview()
+            
+            self.update_status(f"预览: {Path(self.current_image).name}")
+            
+        except Exception as e:
+            self.logger.error(f"加载预览图片失败: {e}")
+            messagebox.showerror("错误", f"无法加载图片: {e}")
+    
+    def update_watermark_preview(self):
+        """更新水印预览"""
+        if not self.original_image:
+            return
+        
+        try:
+            # 获取水印设置
+            watermark_text = self.watermark_text.get()
+            opacity = self.opacity_var.get() / 100.0
+            position = self.position_var.get()
+            
+            # 应用文本水印
+            watermarked_image = self.original_image.copy()
+            if watermark_text.strip():
+                watermarked_image = self.watermark_engine.apply_text_watermark(
+                    watermarked_image,
+                    text=watermark_text,
+                    opacity=opacity,
+                    position=position
+                )
             
             # 计算缩放比例，保持宽高比
             max_size = 400
-            width, height = image.size
+            width, height = watermarked_image.size
             
             if width > height:
                 new_width = max_size
@@ -279,20 +319,35 @@ class MainWindow:
                 new_height = max_size
                 new_width = int(width * max_size / height)
             
-            # 缩放图片
-            image = image.resize((new_width, new_height), Image.Resampling.LANCZOS)
+            # 缩放图片用于预览
+            preview_image = watermarked_image.resize((new_width, new_height), Image.Resampling.LANCZOS)
             
             # 转换为 PhotoImage
-            self.preview_image = ImageTk.PhotoImage(image)
+            self.preview_image = ImageTk.PhotoImage(preview_image)
             
             # 显示预览
             self.preview_label.config(image=self.preview_image, text="")
             
-            self.update_status(f"预览: {Path(self.current_image).name}")
-            
         except Exception as e:
-            self.logger.error(f"加载预览图片失败: {e}")
-            messagebox.showerror("错误", f"无法加载图片: {e}")
+            self.logger.error(f"更新水印预览失败: {e}")
+            # 如果水印预览失败，显示原始图片
+            try:
+                max_size = 400
+                width, height = self.original_image.size
+                
+                if width > height:
+                    new_width = max_size
+                    new_height = int(height * max_size / width)
+                else:
+                    new_height = max_size
+                    new_width = int(width * max_size / height)
+                
+                preview_image = self.original_image.resize((new_width, new_height), Image.Resampling.LANCZOS)
+                self.preview_image = ImageTk.PhotoImage(preview_image)
+                self.preview_label.config(image=self.preview_image, text="")
+                
+            except Exception:
+                self.preview_label.config(image="", text="预览加载失败")
     
     def export_images(self):
         """导出图片"""
@@ -305,13 +360,78 @@ class MainWindow:
         if not output_dir:
             return
         
-        self.update_status("导出功能开发中...")
-        messagebox.showinfo("提示", "导出功能正在开发中，敬请期待！")
+        try:
+            self.update_status("正在导出图片...")
+            
+            # 获取水印设置
+            watermark_text = self.watermark_text.get()
+            opacity = self.opacity_var.get() / 100.0
+            position = self.position_var.get()
+            
+            success_count = 0
+            total_count = len(self.image_list)
+            
+            for i, image_path in enumerate(self.image_list):
+                try:
+                    # 加载原始图片
+                    original_image = Image.open(image_path)
+                    
+                    # 应用水印
+                    if watermark_text.strip():
+                        watermarked_image = self.watermark_engine.apply_text_watermark(
+                            original_image,
+                            text=watermark_text,
+                            opacity=opacity,
+                            position=position
+                        )
+                    else:
+                        watermarked_image = original_image
+                    
+                    # 生成输出文件名
+                    output_path = ImageUtils.generate_output_filename(
+                        image_path, output_dir, suffix="_watermarked"
+                    )
+                    
+                    # 保存图片
+                    if ImageUtils.save_image(watermarked_image, output_path):
+                        success_count += 1
+                        self.logger.info(f"成功导出: {output_path}")
+                    else:
+                        self.logger.error(f"导出失败: {output_path}")
+                    
+                    # 更新进度
+                    progress = (i + 1) / total_count * 100
+                    self.update_status(f"导出进度: {progress:.1f}% ({i + 1}/{total_count})")
+                    
+                except Exception as e:
+                    self.logger.error(f"处理图片失败 {image_path}: {e}")
+                    continue
+            
+            # 显示结果
+            if success_count == total_count:
+                messagebox.showinfo("成功", f"成功导出 {success_count} 张图片到 {output_dir}")
+                self.update_status(f"导出完成: {success_count} 张图片")
+            elif success_count > 0:
+                messagebox.showwarning("部分成功", 
+                    f"成功导出 {success_count}/{total_count} 张图片到 {output_dir}")
+                self.update_status(f"部分导出完成: {success_count}/{total_count} 张图片")
+            else:
+                messagebox.showerror("失败", "所有图片导出失败，请检查输出路径和权限")
+                self.update_status("导出失败")
+                
+        except Exception as e:
+            self.logger.error(f"导出过程出错: {e}")
+            messagebox.showerror("错误", f"导出过程出错: {e}")
+            self.update_status("导出失败")
     
-    def on_opacity_change(self, *args):
-        """透明度变化事件"""
+    def on_watermark_change(self, *args):
+        """水印设置变化事件"""
+        # 更新透明度标签
         opacity = self.opacity_var.get()
         self.opacity_label.config(text=f"{opacity}%")
+        
+        # 更新预览
+        self.update_watermark_preview()
     
     def update_status(self, message: str):
         """更新状态栏"""
