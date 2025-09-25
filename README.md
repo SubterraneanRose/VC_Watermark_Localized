@@ -190,8 +190,8 @@ pyinstaller --onefile --windowed main.py
 
 ## 📞 联系方式
 
-- 项目问题：[GitHub Issues](https://github.com/your-username/VC_Watermark_Localized/issues)
-- 功能建议：[GitHub Discussions](https://github.com/your-username/VC_Watermark_Localized/discussions)
+- 项目问题：[GitHub Issues](https://github.com/SubterraneanRose/VC_Watermark_Localized/issues)
+- 功能建议：[GitHub Discussions](https://github.com/SubterraneanRose/VC_Watermark_Localized/discussions)
 
 ## 🙏 致谢
 
@@ -201,4 +201,4 @@ pyinstaller --onefile --windowed main.py
 
 **注意**：本项目目前处于开发阶段，部分功能可能尚未完全实现。请查看 [PRD 文档](coef.md) 了解详细的功能规划。
 
-*最后更新：2024年*
+*最后更新：2025年*
