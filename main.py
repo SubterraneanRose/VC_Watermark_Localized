@@ -13,6 +13,18 @@ import sys
 import os
 from pathlib import Path
 
+# 设置 UTF-8 编码
+if sys.platform.startswith('win'):
+    # Windows 系统编码设置
+    import locale
+    try:
+        # 尝试设置控制台编码为 UTF-8
+        import codecs
+        sys.stdout = codecs.getwriter('utf-8')(sys.stdout.detach())
+        sys.stderr = codecs.getwriter('utf-8')(sys.stderr.detach())
+    except Exception:
+        pass
+
 # 添加项目根目录到 Python 路径
 project_root = Path(__file__).parent
 sys.path.insert(0, str(project_root))
@@ -44,3 +56,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

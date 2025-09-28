@@ -202,3 +202,4 @@ pyinstaller --onefile --windowed main.py
 **注意**：本项目目前处于开发阶段，部分功能可能尚未完全实现。请查看 [PRD 文档](coef.md) 了解详细的功能规划。
 
 *最后更新：2025年*
+

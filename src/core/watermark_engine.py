@@ -10,6 +10,7 @@ Watermark Engine
 from PIL import Image, ImageDraw, ImageFont
 from typing import Tuple, Optional, Union
 import os
+import sys
 import math
 
 
@@ -27,24 +28,25 @@ class WatermarkEngine:
         try:
             # 尝试获取系统字体
             import tkinter as tk
+            import tkinter.font as tkFont
             root = tk.Tk()
             root.withdraw()  # 隐藏窗口
             
             # 获取字体列表
-            fonts = list(tk.font.families())
+            fonts = list(tkFont.families())
             root.destroy()
             
             # 过滤常用中文字体
             chinese_fonts = []
             for font in fonts:
-                if any(keyword in font.lower() for keyword in ['simsun', 'simhei', 'microsoft', 'arial', 'times']):
+                if any(keyword in font.lower() for keyword in ['simsun', 'simhei', 'microsoft', 'yahei', 'arial', 'times']):
                     chinese_fonts.append(font)
             
-            return chinese_fonts if chinese_fonts else ['Arial', 'Times New Roman']
+            return chinese_fonts if chinese_fonts else ['Microsoft YaHei', 'Arial', 'Times New Roman']
             
         except Exception:
             # 如果获取失败，返回默认字体
-            return ['Arial', 'Times New Roman']
+            return ['Microsoft YaHei', 'Arial', 'Times New Roman']
     
     def get_font(self, font_name: str = "Arial", font_size: int = None) -> Optional[ImageFont.FreeTypeFont]:
         """获取字体对象"""
@@ -57,6 +59,34 @@ class WatermarkEngine:
                 return ImageFont.truetype(font_name, font_size)
         except (OSError, IOError):
             pass
+        
+        # 尝试系统中文字体
+        system_fonts = []
+        
+        if sys.platform.startswith('win'):
+            # Windows 系统字体路径
+            system_fonts = [
+                "C:/Windows/Fonts/msyh.ttc",  # 微软雅黑
+                "C:/Windows/Fonts/simhei.ttf",  # 黑体
+                "C:/Windows/Fonts/simsun.ttc",  # 宋体
+                "C:/Windows/Fonts/arial.ttf",   # Arial
+            ]
+        elif sys.platform.startswith('linux'):
+            # Linux 系统字体路径
+            system_fonts = [
+                "/usr/share/fonts/truetype/wqy/wqy-microhei.ttc",  # 文泉驿微米黑
+                "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",    # 文泉驿正黑
+                "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", # DejaVu Sans
+                "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf", # Liberation Sans
+                "/System/Library/Fonts/Arial.ttf",  # macOS Arial
+            ]
+        
+        for font_path in system_fonts:
+            try:
+                if os.path.exists(font_path):
+                    return ImageFont.truetype(font_path, font_size)
+            except (OSError, IOError):
+                continue
         
         try:
             # 尝试加载默认字体
@@ -266,3 +296,4 @@ class WatermarkEngine:
             return watermark_image.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
         else:
             return watermark_image.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+

@@ -110,3 +110,4 @@ class ConfigManager:
         """重置为默认配置"""
         self.config = self._get_default_config()
         self.save_config()
+

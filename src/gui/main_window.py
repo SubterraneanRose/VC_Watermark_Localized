@@ -55,8 +55,49 @@ class MainWindow:
         # 设置窗口图标（如果有的话）
         # self.root.iconbitmap("assets/icons/app.ico")
         
+        # 设置中文字体支持
+        self.setup_fonts()
+        
         # 设置关闭事件
         self.root.protocol("WM_DELETE_WINDOW", self.on_closing)
+    
+    def setup_fonts(self):
+        """设置字体支持"""
+        try:
+            import platform
+            import tkinter.font as tkFont
+            
+            # 获取可用字体列表
+            available_fonts = list(tkFont.families())
+            
+            # 根据系统选择字体
+            if platform.system() == "Windows":
+                # Windows 系统字体设置
+                preferred_fonts = ["Microsoft YaHei", "SimHei", "Arial"]
+            elif platform.system() == "Darwin":  # macOS
+                preferred_fonts = ["PingFang SC", "Arial", "Helvetica"]
+            else:  # Linux
+                preferred_fonts = ["Ubuntu", "DejaVu Sans", "Liberation Sans"]
+            
+            # 选择第一个可用的字体
+            selected_font = "TkDefaultFont"
+            for font in preferred_fonts:
+                if font in available_fonts:
+                    selected_font = font
+                    break
+            
+            # 设置默认字体
+            tkFont.nametofont("TkDefaultFont").configure(family=selected_font, size=9)
+            tkFont.nametofont("TkTextFont").configure(family=selected_font, size=9)
+            tkFont.nametofont("TkFixedFont").configure(family=selected_font, size=9)
+            tkFont.nametofont("TkMenuFont").configure(family=selected_font, size=9)
+            tkFont.nametofont("TkCaptionFont").configure(family=selected_font, size=9)
+            
+            self.logger.info(f"使用字体: {selected_font}")
+            
+        except Exception as e:
+            self.logger.warning(f"字体设置失败: {e}")
+            # 如果字体设置失败，使用系统默认字体
     
     def create_menu(self):
         """创建菜单栏"""

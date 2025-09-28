@@ -53,3 +53,4 @@ def setup_logger(name: str = "watermark_app", level: int = logging.INFO) -> logg
     logger.addHandler(console_handler)
     
     return logger
+
