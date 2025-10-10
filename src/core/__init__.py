@@ -9,5 +9,6 @@ Core Module
 
 from .config_manager import ConfigManager
 from .watermark_engine import WatermarkEngine
+from .template_manager import TemplateManager, WatermarkTemplate
 
-__all__ = ['ConfigManager', 'WatermarkEngine']
+__all__ = ['ConfigManager', 'WatermarkEngine', 'TemplateManager', 'WatermarkTemplate']

@@ -8,8 +8,9 @@ GUI Module
 """
 
 from .main_window import MainWindow
+from .template_dialog import TemplateDialog, SaveTemplateDialog
 
-__all__ = ['MainWindow']
+__all__ = ['MainWindow', 'TemplateDialog', 'SaveTemplateDialog']
 
 
 

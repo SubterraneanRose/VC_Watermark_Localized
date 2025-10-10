@@ -15,8 +15,10 @@ from typing import List, Optional
 
 from ..core.config_manager import ConfigManager
 from ..core.watermark_engine import WatermarkEngine
+from ..core.template_manager import TemplateManager
 from ..utils.logger import setup_logger
 from ..utils.image_utils import ImageUtils
+from .template_dialog import TemplateDialog, SaveTemplateDialog
 
 
 class MainWindow:
@@ -27,6 +29,10 @@ class MainWindow:
         self.config_manager = config_manager
         self.logger = setup_logger()
         self.watermark_engine = WatermarkEngine()
+        self.template_manager = TemplateManager()
+        
+        # 创建默认模板
+        self.template_manager.create_default_templates()
         
         # 创建主窗口
         self.root = tk.Tk()
@@ -147,6 +153,13 @@ class MainWindow:
         # 分隔符
         ttk.Separator(toolbar, orient=tk.VERTICAL).pack(side=tk.LEFT, fill=tk.Y, padx=5)
         
+        # 模板管理
+        ttk.Button(toolbar, text="模板管理", command=self.open_template_manager).pack(side=tk.LEFT, padx=2)
+        ttk.Button(toolbar, text="保存模板", command=self.save_as_template).pack(side=tk.LEFT, padx=2)
+        
+        # 分隔符
+        ttk.Separator(toolbar, orient=tk.VERTICAL).pack(side=tk.LEFT, fill=tk.Y, padx=5)
+        
         # 其他工具
         ttk.Button(toolbar, text="清除列表", command=self.clear_image_list).pack(side=tk.LEFT, padx=2)
     
@@ -194,6 +207,30 @@ class MainWindow:
         ttk.Label(text_frame, text="文本:").pack(side=tk.LEFT)
         self.watermark_text = tk.StringVar(value="水印")
         ttk.Entry(text_frame, textvariable=self.watermark_text, width=20).pack(side=tk.LEFT, padx=(5, 0))
+        
+        # 字体设置
+        ttk.Label(parent, text="字体:").pack(anchor=tk.W, padx=5, pady=(10, 0))
+        
+        font_frame = ttk.Frame(parent)
+        font_frame.pack(fill=tk.X, padx=5, pady=2)
+        
+        # 获取系统字体
+        available_fonts = self.watermark_engine.get_system_fonts()
+        self.font_var = tk.StringVar(value=available_fonts[0] if available_fonts else "Arial")
+        font_combo = ttk.Combobox(font_frame, textvariable=self.font_var,
+                                  values=available_fonts, state="readonly", width=15)
+        font_combo.pack(side=tk.LEFT)
+        
+        # 字号
+        ttk.Label(font_frame, text="字号:").pack(side=tk.LEFT, padx=(10, 5))
+        self.fontsize_var = tk.IntVar(value=24)
+        fontsize_spin = ttk.Spinbox(font_frame, from_=8, to=200, 
+                                    textvariable=self.fontsize_var, width=8)
+        fontsize_spin.pack(side=tk.LEFT)
+        
+        # 绑定字体变化事件
+        self.font_var.trace('w', self.on_watermark_change)
+        self.fontsize_var.trace('w', self.on_watermark_change)
         
         # 透明度设置
         ttk.Label(parent, text="透明度:").pack(anchor=tk.W, padx=5, pady=(10, 0))
@@ -338,6 +375,8 @@ class MainWindow:
             watermark_text = self.watermark_text.get()
             opacity = self.opacity_var.get() / 100.0
             position = self.position_var.get()
+            font_name = self.font_var.get() if hasattr(self, 'font_var') else 'Arial'
+            font_size = self.fontsize_var.get() if hasattr(self, 'fontsize_var') else 24
             
             # 应用文本水印
             watermarked_image = self.original_image.copy()
@@ -345,6 +384,8 @@ class MainWindow:
                 watermarked_image = self.watermark_engine.apply_text_watermark(
                     watermarked_image,
                     text=watermark_text,
+                    font_name=font_name,
+                    font_size=font_size,
                     opacity=opacity,
                     position=position
                 )
@@ -408,6 +449,8 @@ class MainWindow:
             watermark_text = self.watermark_text.get()
             opacity = self.opacity_var.get() / 100.0
             position = self.position_var.get()
+            font_name = self.font_var.get() if hasattr(self, 'font_var') else 'Arial'
+            font_size = self.fontsize_var.get() if hasattr(self, 'fontsize_var') else 24
             
             success_count = 0
             total_count = len(self.image_list)
@@ -422,6 +465,8 @@ class MainWindow:
                         watermarked_image = self.watermark_engine.apply_text_watermark(
                             original_image,
                             text=watermark_text,
+                            font_name=font_name,
+                            font_size=font_size,
                             opacity=opacity,
                             position=position
                         )
@@ -510,6 +555,58 @@ class MainWindow:
         
         # 关闭窗口
         self.root.destroy()
+    
+    def open_template_manager(self):
+        """打开模板管理器"""
+        dialog = TemplateDialog(self.root, self.template_manager, 
+                               on_load_callback=self.load_template_settings)
+    
+    def save_as_template(self):
+        """保存当前设置为模板"""
+        # 获取当前设置
+        current_settings = {
+            'text': self.watermark_text.get(),
+            'opacity': self.opacity_var.get() / 100.0,
+            'position': self.position_var.get(),
+            'font_name': self.font_var.get() if hasattr(self, 'font_var') else 'Arial',
+            'font_size': self.fontsize_var.get() if hasattr(self, 'fontsize_var') else 24,
+            'color': (255, 255, 255)
+        }
+        
+        dialog = SaveTemplateDialog(self.root, self.template_manager, current_settings)
+        self.root.wait_window(dialog)
+        
+        if dialog.result:
+            messagebox.showinfo("成功", f"模板 '{dialog.result}' 已保存")
+    
+    def load_template_settings(self, settings: dict):
+        """加载模板设置"""
+        try:
+            # 应用模板设置
+            if 'text' in settings:
+                self.watermark_text.set(settings['text'])
+            
+            if 'opacity' in settings:
+                opacity = int(settings['opacity'] * 100)
+                self.opacity_var.set(opacity)
+            
+            if 'position' in settings:
+                self.position_var.set(settings['position'])
+            
+            if 'font_name' in settings and hasattr(self, 'font_var'):
+                self.font_var.set(settings['font_name'])
+            
+            if 'font_size' in settings and hasattr(self, 'fontsize_var'):
+                self.fontsize_var.set(settings['font_size'])
+            
+            # 更新预览
+            self.update_watermark_preview()
+            
+            self.logger.info("模板设置已加载")
+            
+        except Exception as e:
+            self.logger.error(f"加载模板设置失败: {e}")
+            messagebox.showerror("错误", f"加载模板设置失败: {e}")
     
     def run(self):
         """运行应用程序"""
