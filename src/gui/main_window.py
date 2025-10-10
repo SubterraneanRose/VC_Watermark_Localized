@@ -44,6 +44,10 @@ class MainWindow:
         self.preview_image: Optional[Image.Image] = None
         self.original_image: Optional[Image.Image] = None
         
+        # 性能优化：防抖动
+        self.preview_update_timer = None
+        self.preview_delay_ms = 200  # 200毫秒延迟
+        
         # 创建界面
         self.create_menu()
         self.create_toolbar()
@@ -645,28 +649,25 @@ class MainWindow:
             return
         
         try:
-            # 获取水印设置
-            watermark_text = self.watermark_text.get()
-            opacity = self.opacity_var.get() / 100.0
-            position = self.position_var.get()
-            font_name = self.font_var.get() if hasattr(self, 'font_var') else 'Arial'
-            font_size = self.fontsize_var.get() if hasattr(self, 'fontsize_var') else 24
+            # 安全获取所有设置
+            settings = self.get_all_watermark_settings()
             
-            # 获取颜色
-            color_hex = self.color_var.get() if hasattr(self, 'color_var') else '#FFFFFF'
+            # 解包设置
+            watermark_text = settings['text']
+            opacity = settings['opacity']
+            position = settings['position']
+            font_name = settings['font_name']
+            font_size = settings['font_size']
+            color_hex = settings['color_hex']
             color_rgb = self.hex_to_rgb(color_hex)
-            
-            # 获取样式
-            bold = self.bold_var.get() if hasattr(self, 'bold_var') else False
-            italic = self.italic_var.get() if hasattr(self, 'italic_var') else False
-            
-            # 获取描边设置
-            outline_enabled = self.outline_var.get() if hasattr(self, 'outline_var') else False
-            outline_width = self.outline_width_var.get() if hasattr(self, 'outline_width_var') else 2
+            bold = settings['bold']
+            italic = settings['italic']
+            outline_enabled = settings['outline_enabled']
+            outline_width = settings['outline_width']
+            watermark_type = settings['watermark_type']
             
             # 应用水印
             watermarked_image = self.original_image.copy()
-            watermark_type = self.watermark_type_var.get()
             
             if watermark_type == "text" and watermark_text.strip():
                 # 文本水印
@@ -689,20 +690,18 @@ class MainWindow:
                     watermark_img = Image.open(self.watermark_image_path.get())
                     
                     # 应用旋转
-                    if hasattr(self, 'rotate_var'):
-                        rotate_angle = self.safe_get_int(self.rotate_var, 0)
-                        if rotate_angle != 0:
-                            watermark_img = self.watermark_engine.rotate_watermark(watermark_img, rotate_angle)
+                    if settings['rotate_angle'] != 0:
+                        watermark_img = self.watermark_engine.rotate_watermark(watermark_img, settings['rotate_angle'])
                     
                     # 应用翻转
-                    if hasattr(self, 'flip_h_var') and self.flip_h_var.get():
+                    if settings['flip_h']:
                         watermark_img = self.watermark_engine.flip_watermark(watermark_img, horizontal=True)
                     
-                    if hasattr(self, 'flip_v_var') and self.flip_v_var.get():
+                    if settings['flip_v']:
                         watermark_img = self.watermark_engine.flip_watermark(watermark_img, horizontal=False)
                     
                     # 应用缩放
-                    img_scale = self.safe_get_float(self.img_watermark_scale_var, 100.0, 1.0)
+                    img_scale = settings['img_scale']
                     
                     watermarked_image = self.watermark_engine.apply_image_watermark(
                         watermarked_image,
@@ -735,7 +734,15 @@ class MainWindow:
             self.preview_label.config(image=self.preview_image, text="")
             
         except Exception as e:
-            self.logger.error(f"更新水印预览失败: {e}")
+            error_msg = str(e)
+            self.logger.error(f"更新水印预览失败: {error_msg}")
+            
+            # 检查是否是输入值问题
+            if "expected" in error_msg or "invalid literal" in error_msg:
+                self.update_status("⚠️ 输入值错误，请检查数值输入框")
+            else:
+                self.update_status(f"预览更新失败: {error_msg[:50]}")
+            
             # 如果水印预览失败，显示原始图片
             try:
                 max_size = 400
@@ -753,7 +760,7 @@ class MainWindow:
                 self.preview_label.config(image=self.preview_image, text="")
                 
             except Exception:
-                self.preview_label.config(image="", text="预览加载失败")
+                self.preview_label.config(image="", text="预览加载失败\n请检查输入值")
     
     def export_images(self):
         """导出图片"""
@@ -1011,14 +1018,55 @@ class MainWindow:
         except (tk.TclError, ValueError, ZeroDivisionError):
             return default
     
+    def get_all_watermark_settings(self) -> dict:
+        """安全获取所有水印设置"""
+        settings = {
+            'text': self.watermark_text.get(),
+            'opacity': self.safe_get_float(self.opacity_var, 100.0, 0.7),
+            'position': self.position_var.get(),
+            'font_name': self.font_var.get() if hasattr(self, 'font_var') else 'Arial',
+            'font_size': self.safe_get_int(self.fontsize_var, 24) if hasattr(self, 'fontsize_var') else 24,
+            'color_hex': self.color_var.get() if hasattr(self, 'color_var') else '#FFFFFF',
+            'bold': self.bold_var.get() if hasattr(self, 'bold_var') else False,
+            'italic': self.italic_var.get() if hasattr(self, 'italic_var') else False,
+            'outline_enabled': self.outline_var.get() if hasattr(self, 'outline_var') else False,
+            'outline_width': self.safe_get_int(self.outline_width_var, 2) if hasattr(self, 'outline_width_var') else 2,
+            'rotate_angle': self.safe_get_int(self.rotate_var, 0) if hasattr(self, 'rotate_var') else 0,
+            'flip_h': self.flip_h_var.get() if hasattr(self, 'flip_h_var') else False,
+            'flip_v': self.flip_v_var.get() if hasattr(self, 'flip_v_var') else False,
+            'watermark_type': self.watermark_type_var.get(),
+            'watermark_image_path': self.watermark_image_path.get() if hasattr(self, 'watermark_image_path') else '',
+            'img_scale': self.safe_get_float(self.img_watermark_scale_var, 100.0, 1.0) if hasattr(self, 'img_watermark_scale_var') else 1.0,
+        }
+        return settings
+    
+    def get_export_settings(self) -> dict:
+        """安全获取导出设置"""
+        settings = {
+            'naming_mode': self.naming_mode_var.get(),
+            'prefix': self.prefix_var.get(),
+            'suffix': self.suffix_var.get(),
+            'jpeg_quality': self.safe_get_int(self.quality_var, 95) if hasattr(self, 'quality_var') else 95,
+            'resize_enabled': self.resize_enabled_var.get() if hasattr(self, 'resize_enabled_var') else False,
+            'resize_scale': self.safe_get_int(self.resize_scale_var, 100) if hasattr(self, 'resize_scale_var') else 100,
+        }
+        return settings
+    
     def on_watermark_change(self, *args):
-        """水印设置变化事件"""
+        """水印设置变化事件（防抖动）"""
         # 更新透明度标签
-        opacity = self.opacity_var.get()
-        self.opacity_label.config(text=f"{opacity}%")
+        try:
+            opacity = self.safe_get_int(self.opacity_var, 70)
+            self.opacity_label.config(text=f"{opacity}%")
+        except Exception:
+            pass
         
-        # 更新预览
-        self.update_watermark_preview()
+        # 取消之前的定时器
+        if self.preview_update_timer:
+            self.root.after_cancel(self.preview_update_timer)
+        
+        # 设置新的延迟更新
+        self.preview_update_timer = self.root.after(self.preview_delay_ms, self.update_watermark_preview)
     
     def update_status(self, message: str):
         """更新状态栏"""
