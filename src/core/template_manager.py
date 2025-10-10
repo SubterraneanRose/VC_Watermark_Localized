@@ -244,3 +244,4 @@ class TemplateManager:
         for template_data in default_templates:
             if template_data['name'] not in self.templates:
                 self.save_template(template_data['name'], template_data['settings'])
+

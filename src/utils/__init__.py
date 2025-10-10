@@ -9,5 +9,6 @@ Utils Module
 
 from .logger import setup_logger
 from .image_utils import ImageUtils
+from .text_transform import create_italic_text_image
 
-__all__ = ['setup_logger', 'ImageUtils']
+__all__ = ['setup_logger', 'ImageUtils', 'create_italic_text_image']

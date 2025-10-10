@@ -13,6 +13,13 @@ import os
 import sys
 import math
 
+# 导入文本变换工具
+try:
+    from ..utils.text_transform import create_italic_text_image
+    ITALIC_TRANSFORM_AVAILABLE = True
+except ImportError:
+    ITALIC_TRANSFORM_AVAILABLE = False
+
 
 class WatermarkEngine:
     """水印渲染引擎类"""
@@ -48,17 +55,48 @@ class WatermarkEngine:
             # 如果获取失败，返回默认字体
             return ['Microsoft YaHei', 'Arial', 'Times New Roman']
     
-    def get_font(self, font_name: str = "Arial", font_size: int = None) -> Optional[ImageFont.FreeTypeFont]:
+    def get_font(self, font_name: str = "Arial", font_size: int = None, 
+                 bold: bool = False, italic: bool = False) -> Optional[ImageFont.FreeTypeFont]:
         """获取字体对象"""
         if font_size is None:
             font_size = self.default_font_size
         
-        try:
-            # 尝试加载指定字体
-            if font_name and font_name != "default":
+        # 尝试加载带样式的字体
+        if font_name and font_name != "default":
+            # 尝试加载粗体/斜体变体
+            font_variants = []
+            
+            if bold and italic:
+                font_variants = [
+                    f"{font_name} Bold Italic",
+                    f"{font_name}-BoldItalic",
+                    f"{font_name}bi",
+                ]
+            elif bold:
+                font_variants = [
+                    f"{font_name} Bold",
+                    f"{font_name}-Bold",
+                    f"{font_name}bd",
+                ]
+            elif italic:
+                font_variants = [
+                    f"{font_name} Italic",
+                    f"{font_name}-Italic",
+                    f"{font_name}i",
+                ]
+            
+            # 先尝试加载变体字体
+            for variant in font_variants:
+                try:
+                    return ImageFont.truetype(variant, font_size)
+                except (OSError, IOError):
+                    continue
+            
+            # 如果变体加载失败，尝试原字体
+            try:
                 return ImageFont.truetype(font_name, font_size)
-        except (OSError, IOError):
-            pass
+            except (OSError, IOError):
+                pass
         
         # 尝试系统中文字体
         system_fonts = []
@@ -140,6 +178,9 @@ class WatermarkEngine:
                            color: Tuple[int, int, int] = None,
                            opacity: float = None,
                            position: str = "右下",
+                           bold: bool = False,
+                           italic: bool = False,
+                           outline_enabled: bool = False,
                            outline_color: Tuple[int, int, int] = None,
                            outline_width: int = 1) -> Image.Image:
         """应用文本水印到图片"""
@@ -162,21 +203,61 @@ class WatermarkEngine:
         overlay = Image.new('RGBA', watermarked_image.size, (0, 0, 0, 0))
         draw = ImageDraw.Draw(overlay)
         
-        # 获取字体
-        font = self.get_font(font_name, font_size)
-        
-        # 计算文本尺寸和位置
-        text_size = self.calculate_text_size(text, font)
-        text_position = self.calculate_text_position(watermarked_image.size, text_size, position)
+        # 获取字体（考虑粗体和斜体）
+        font = self.get_font(font_name, font_size, bold, italic)
         
         # 应用透明度到颜色
         alpha = int(255 * opacity)
         text_color = (*color, alpha)
         
+        # 如果启用斜体且变换工具可用，使用图像变换
+        if italic and ITALIC_TRANSFORM_AVAILABLE:
+            try:
+                from ..utils.text_transform import create_italic_text_image
+                
+                # 创建斜体文本图像
+                italic_text_img = create_italic_text_image(text, font, text_color, slant_angle=15.0)
+                
+                # 计算位置
+                text_size = italic_text_img.size
+                text_position = self.calculate_text_position(watermarked_image.size, text_size, position)
+                
+                # 粘贴斜体文本
+                overlay.paste(italic_text_img, text_position, italic_text_img)
+                
+                # 如果需要粗体，在周围再次粘贴
+                if bold:
+                    for dx in [-1, 0, 1]:
+                        for dy in [-1, 0, 1]:
+                            if dx != 0 or dy != 0:
+                                overlay.paste(italic_text_img, 
+                                            (text_position[0] + dx, text_position[1] + dy), 
+                                            italic_text_img)
+                
+                # 合并透明层到原图
+                watermarked_image = Image.alpha_composite(watermarked_image, overlay)
+                
+                # 转换回原格式
+                if image.mode != 'RGBA':
+                    watermarked_image = watermarked_image.convert(image.mode)
+                
+                return watermarked_image
+                
+            except Exception as e:
+                # 如果斜体变换失败，使用普通方式
+                pass
+        
+        # 计算文本尺寸和位置（非斜体或变换失败时）
+        text_size = self.calculate_text_size(text, font)
+        text_position = self.calculate_text_position(watermarked_image.size, text_size, position)
+        
         # 绘制文本
         try:
-            # 如果有描边，先绘制描边
-            if outline_color and outline_width > 0:
+            # 如果启用描边，先绘制描边
+            if outline_enabled and outline_width > 0:
+                if outline_color is None:
+                    # 默认使用黑色描边
+                    outline_color = (0, 0, 0)
                 outline_alpha = int(255 * opacity)
                 outline_color_with_alpha = (*outline_color, outline_alpha)
                 
@@ -191,6 +272,23 @@ class WatermarkEngine:
             
             # 绘制主文本
             draw.text(text_position, text, font=font, fill=text_color)
+            
+            # 如果启用粗体，使用多次绘制模拟粗体
+            if bold:
+                # 在附近位置再次绘制以模拟粗体效果
+                for dx in [-1, 0, 1]:
+                    for dy in [-1, 0, 1]:
+                        if dx != 0 or dy != 0:
+                            draw.text((text_position[0] + dx, text_position[1] + dy), 
+                                    text, font=font, fill=text_color)
+            
+            # 斜体效果说明：
+            # PIL/Pillow 不直接支持文本斜体变换
+            # 真正的斜体需要：
+            # 1. 使用支持斜体的TrueType字体变体（已在get_font中尝试）
+            # 2. 或者对整个文本图层进行仿射变换（复杂且性能差）
+            # 当前实现依赖于字体本身的斜体支持
+            # 如果字体不支持斜体，将显示为普通字体
             
         except Exception as e:
             # 如果绘制失败，使用默认方式

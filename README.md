@@ -184,6 +184,14 @@ pyinstaller --onefile --windowed main.py
 - 添加适当的注释和文档字符串
 - 编写单元测试覆盖新功能
 
+## ⚠️ 已知限制
+
+详见 [KNOWN_ISSUES.md](KNOWN_ISSUES.md)
+
+**主要限制：**
+- 旋转和翻转功能仅适用于图片水印
+- 斜体和描边效果互斥
+
 ## 📄 许可证
 
 本项目采用 MIT 许可证。详见 [LICENSE](LICENSE) 文件。

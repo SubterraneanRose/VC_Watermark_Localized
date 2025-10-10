@@ -343,3 +343,4 @@ class SaveTemplateDialog(tk.Toplevel):
         """取消"""
         self.result = None
         self.destroy()
+
