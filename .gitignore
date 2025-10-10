@@ -31,7 +31,9 @@ env/
 
 # PyInstaller
 *.manifest
-*.spec
+# *.spec  # 保留 build.spec 配置文件
+build/
+dist/
 
 # 单元测试 / 覆盖率
 htmlcov/
@@ -67,6 +69,8 @@ h origin *
 # 临时测试文件（根目录）
 test_*.py
 !tests/test_*.py
+test_*_output.png
+create_icon.py
 
 # 日志文件
 *.log

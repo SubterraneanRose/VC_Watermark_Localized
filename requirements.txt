@@ -68,6 +68,11 @@ typing-extensions>=4.5.0
 # psutil>=5.9.0
 
 # ============================================================
+# 打包依赖（可选）/ Packaging Dependencies (Optional):
+# ============================================================
+pyinstaller>=6.0.0  # Windows可执行文件打包
+
+# ============================================================
 # 版本兼容性说明 / Version Compatibility Notes:
 # 
 # Python 版本要求 / Python Version Required:

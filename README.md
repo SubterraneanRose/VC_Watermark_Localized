@@ -155,20 +155,28 @@ python -m pytest tests/test_core.py
 
 ## 📦 打包发布
 
-### 构建可执行文件
-```bash
-# 使用 PyInstaller 打包
-pyinstaller --onefile --windowed main.py
+### 快速打包
 
-# 生成的文件在 dist/ 目录
+使用自动化打包脚本（推荐）：
+```bash
+python build.py
 ```
 
+或手动使用 PyInstaller：
+```bash
+# 使用配置文件
+pyinstaller build.spec --clean --noconfirm
+
+# 或直接打包
+pyinstaller --onefile --windowed --icon=assets/icons/app.ico main.py
+```
+
+详细说明请参阅：[BUILD.md](BUILD.md)
+
 ### 发布版本
-- **v1.0**：基础功能完整版本
-- **v1.1**：添加高级功能A类（质量调节、尺寸调整）
-- **v1.2**：添加高级功能B类（字体样式选择）
-- **v1.3**：添加高级功能C类和D类（图片水印、旋转翻转）
-- **v1.4**：性能优化和用户体验提升
+- **v1.0**：正式版本（所有核心功能完整实现，包含优化和打包）
+- **v1.1**：功能增强（待定）
+- **v1.2**：性能提升（待定）
 
 ## 🤝 贡献指南
 
