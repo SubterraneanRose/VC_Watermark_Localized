@@ -1,40 +1,87 @@
-# 图像处理库
+# ============================================================
+# 水印处理本地应用 - Python 依赖包列表
+# Watermark Localized Application - Python Requirements
+# ============================================================
+# 
+# 安装说明 / Installation Guide:
+# 
+# 1. 完整安装（推荐）/ Full Installation (Recommended):
+#    pip install -r requirements.txt
+# 
+# 2. 基础安装（最小依赖）/ Basic Installation (Minimal):
+#    pip install Pillow
+# 
+# 3. 可选功能安装 / Optional Features:
+#    pip install tkinterdnd2  # 拖拽导入功能
+#    pip install loguru       # 增强日志功能
+# 
+# 注意事项 / Notes:
+# - tkinter 通常随 Python 一起安装，无需单独安装
+# - tkinterdnd2 为拖拽功能可选依赖，不影响其他功能
+# - 某些依赖在不同操作系统上可能需要系统包支持
+# ============================================================
+
+# ===== 核心依赖 (必需) / Core Dependencies (Required) =====
+
+# 图像处理库 / Image Processing Library
 Pillow>=10.0.0
 
-# GUI 框架
-tkinter-tooltip>=2.0.0
+# ===== GUI 框架依赖 / GUI Framework Dependencies =====
 
-# 文件处理
-pathlib2>=2.3.7
+# 拖拽功能支持 (可选) / Drag & Drop Support (Optional)
+# 如果不需要拖拽导入功能，可以注释掉此行
+# If drag & drop is not needed, you can comment out this line
+tkinterdnd2>=0.3.0
 
-# 配置文件处理
+# ===== 配置和数据管理 / Configuration & Data Management =====
+
+# 配置文件处理 / Configuration File Handling
 PyYAML>=6.0
 
-# 开发工具
+# JSON 配置支持（Python 标准库，无需安装）
+# JSON Support (Python standard library, no need to install)
+
+# ===== 开发和测试工具 / Development & Testing Tools =====
+
+# 单元测试框架 / Unit Testing Framework
 pytest>=7.0.0
 pytest-cov>=4.0.0
 
-# 打包工具
-pyinstaller>=5.0.0
+# ===== 打包部署工具 / Packaging & Deployment Tools =====
 
-# 图像格式支持
-imageio>=2.25.0
-imageio-ffmpeg>=0.4.8
+# 打包为可执行文件 / Package to Executable
+pyinstaller>=6.0.0
 
-# 字体处理
-fonttools>=4.40.0
+# ===== 日志和调试 / Logging & Debugging =====
 
-# 颜色处理
-colorsys
+# 日志处理库 / Logging Library (可选)
+# loguru>=0.7.0
 
-# 系统工具
-psutil>=5.9.0
+# ===== 类型支持 / Type Support =====
 
-# 日志处理
-loguru>=0.7.0
+# 类型提示扩展 / Type Hints Extension
+typing-extensions>=4.5.0
 
-# 类型提示
-typing-extensions>=4.0.0
+# ===== 系统工具 / System Utilities =====
 
+# 系统信息获取 (可选) / System Information (Optional)
+# psutil>=5.9.0
 
-
+# ============================================================
+# 版本兼容性说明 / Version Compatibility Notes:
+# 
+# Python 版本要求 / Python Version Required:
+# - Python 3.8+（推荐 3.10+）
+# 
+# 测试环境 / Tested Environments:
+# - Windows 10/11 (Python 3.8+)
+# - Ubuntu 20.04/22.04 (Python 3.8+)
+# - macOS 11+ (Python 3.8+)
+# 
+# 注意 / Notes:
+# - tkinter 是 Python 标准库，通常已包含
+# - 如果 tkinter 不可用，请安装: 
+#   Ubuntu/Debian: sudo apt-get install python3-tk
+#   Fedora: sudo dnf install python3-tkinter
+#   macOS: 通常已包含在 Python 中
+# ============================================================

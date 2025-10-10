@@ -178,6 +178,9 @@ class MainWindow:
         self.image_listbox.pack(fill=tk.BOTH, expand=True, padx=5, pady=5)
         self.image_listbox.bind('<<ListboxSelect>>', self.on_image_select)
         
+        # 启用拖拽导入
+        self.setup_drag_drop(left_frame)
+        
         # 右侧：预览和设置
         right_frame = ttk.Frame(main_frame)
         right_frame.pack(side=tk.RIGHT, fill=tk.BOTH, expand=True)
@@ -266,6 +269,92 @@ class MainWindow:
         
         # 绑定位置变化事件
         self.position_var.trace('w', self.on_watermark_change)
+        
+        # 导出设置
+        ttk.Label(parent, text="导出设置:").pack(anchor=tk.W, padx=5, pady=(15, 0))
+        
+        # 命名规则
+        naming_frame = ttk.LabelFrame(parent, text="文件命名规则", padding="5")
+        naming_frame.pack(fill=tk.X, padx=5, pady=5)
+        
+        # 命名模式选择
+        self.naming_mode_var = tk.StringVar(value="suffix")
+        ttk.Radiobutton(naming_frame, text="保留原文件名", 
+                       variable=self.naming_mode_var, value="original").pack(anchor=tk.W)
+        ttk.Radiobutton(naming_frame, text="添加前缀", 
+                       variable=self.naming_mode_var, value="prefix").pack(anchor=tk.W)
+        ttk.Radiobutton(naming_frame, text="添加后缀", 
+                       variable=self.naming_mode_var, value="suffix").pack(anchor=tk.W)
+        
+        # 前缀输入
+        prefix_frame = ttk.Frame(naming_frame)
+        prefix_frame.pack(fill=tk.X, pady=2)
+        ttk.Label(prefix_frame, text="前缀:").pack(side=tk.LEFT)
+        self.prefix_var = tk.StringVar(value="wm_")
+        ttk.Entry(prefix_frame, textvariable=self.prefix_var, width=15).pack(side=tk.LEFT, padx=(5, 0))
+        
+        # 后缀输入
+        suffix_frame = ttk.Frame(naming_frame)
+        suffix_frame.pack(fill=tk.X, pady=2)
+        ttk.Label(suffix_frame, text="后缀:").pack(side=tk.LEFT)
+        self.suffix_var = tk.StringVar(value="_watermarked")
+        ttk.Entry(suffix_frame, textvariable=self.suffix_var, width=15).pack(side=tk.LEFT, padx=(5, 0))
+    
+    def setup_drag_drop(self, widget):
+        """设置拖拽导入功能"""
+        try:
+            # 尝试使用 tkinterdnd2
+            from tkinterdnd2 import DND_FILES
+            
+            # 绑定拖拽事件
+            widget.drop_target_register(DND_FILES)
+            widget.dnd_bind('<<Drop>>', self.on_drop)
+            
+            self.logger.info("拖拽功能已启用 (tkinterdnd2)")
+            
+        except ImportError:
+            # tkinterdnd2 未安装，添加提示信息
+            self.logger.warning("tkinterdnd2 未安装，拖拽功能不可用")
+            self.add_drag_drop_hint(widget)
+        except Exception as e:
+            self.logger.warning(f"拖拽功能设置失败: {e}")
+            self.add_drag_drop_hint(widget)
+    
+    def add_drag_drop_hint(self, widget):
+        """添加拖拽提示（当 tkinterdnd2 不可用时）"""
+        # 在图片列表上方添加提示
+        hint_label = ttk.Label(widget, 
+            text="💡 提示: 请使用工具栏按钮导入图片\n（拖拽功能需要安装 tkinterdnd2）",
+            foreground="gray", font=("Arial", 8))
+        hint_label.pack(side=tk.BOTTOM, pady=5)
+    
+    def on_drop(self, event):
+        """处理拖拽文件事件"""
+        try:
+            # 获取拖拽的文件列表
+            files = self.root.tk.splitlist(event.data)
+            
+            valid_files = []
+            for file_path in files:
+                file_path = file_path.strip('{}')  # 移除可能的大括号
+                path = Path(file_path)
+                
+                if path.is_file() and ImageUtils.is_supported_format(path):
+                    valid_files.append(str(path))
+                elif path.is_dir():
+                    # 如果是文件夹，获取其中的图片
+                    folder_images = ImageUtils.get_image_files(path)
+                    valid_files.extend([str(f) for f in folder_images])
+            
+            if valid_files:
+                self.add_images_to_list(valid_files)
+                self.update_status(f"拖拽导入了 {len(valid_files)} 张图片")
+            else:
+                messagebox.showwarning("警告", "没有找到支持的图片格式")
+                
+        except Exception as e:
+            self.logger.error(f"拖拽导入失败: {e}")
+            messagebox.showerror("错误", f"拖拽导入失败: {e}")
     
     def create_status_bar(self):
         """创建状态栏"""
@@ -442,6 +531,17 @@ class MainWindow:
         if not output_dir:
             return
         
+        # 检查是否导出到原文件夹（防止覆盖）
+        output_path = Path(output_dir)
+        for image_path in self.image_list:
+            input_path = Path(image_path).parent
+            if output_path.resolve() == input_path.resolve():
+                result = messagebox.askyesno("警告", 
+                    "检测到输出目录与部分源文件在同一目录，可能会覆盖原图。\n\n是否继续？")
+                if not result:
+                    return
+                break
+        
         try:
             self.update_status("正在导出图片...")
             
@@ -473,9 +573,24 @@ class MainWindow:
                     else:
                         watermarked_image = original_image
                     
-                    # 生成输出文件名
+                    # 根据命名规则生成输出文件名
+                    naming_mode = self.naming_mode_var.get()
+                    
+                    if naming_mode == "original":
+                        # 保留原文件名
+                        prefix = ""
+                        suffix = ""
+                    elif naming_mode == "prefix":
+                        # 使用前缀
+                        prefix = self.prefix_var.get()
+                        suffix = ""
+                    else:  # suffix
+                        # 使用后缀
+                        prefix = ""
+                        suffix = self.suffix_var.get()
+                    
                     output_path = ImageUtils.generate_output_filename(
-                        image_path, output_dir, suffix="_watermarked"
+                        image_path, output_dir, prefix=prefix, suffix=suffix
                     )
                     
                     # 保存图片
