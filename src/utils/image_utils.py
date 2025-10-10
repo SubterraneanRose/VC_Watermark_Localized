@@ -211,3 +211,5 @@ class ImageUtils:
         else:
             return f"{size_bytes / (1024 * 1024 * 1024):.1f} GB"
 
+
+
