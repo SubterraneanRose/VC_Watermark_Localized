@@ -666,16 +666,29 @@ class MainWindow:
             outline_width = settings['outline_width']
             watermark_type = settings['watermark_type']
             
-            # 应用水印
+            # 应用图片尺寸调整（预览也需要）
             watermarked_image = self.original_image.copy()
+            resize_enabled = settings.get('resize_enabled', False)
+            resize_scale = settings.get('resize_scale', 100)
             
+            if resize_enabled and resize_scale != 100:
+                new_width = int(watermarked_image.width * resize_scale / 100)
+                new_height = int(watermarked_image.height * resize_scale / 100)
+                watermarked_image = watermarked_image.resize((new_width, new_height), 
+                                                            Image.Resampling.LANCZOS)
+            
+            # 应用水印
             if watermark_type == "text" and watermark_text.strip():
-                # 文本水印
+                # 文本水印 - 根据图片缩放调整字号
+                adjusted_font_size = font_size
+                if resize_enabled and resize_scale != 100:
+                    adjusted_font_size = int(font_size * resize_scale / 100)
+                
                 watermarked_image = self.watermark_engine.apply_text_watermark(
                     watermarked_image,
                     text=watermark_text,
                     font_name=font_name,
-                    font_size=font_size,
+                    font_size=adjusted_font_size,
                     color=color_rgb,
                     opacity=opacity,
                     position=position,
@@ -700,8 +713,10 @@ class MainWindow:
                     if settings['flip_v']:
                         watermark_img = self.watermark_engine.flip_watermark(watermark_img, horizontal=False)
                     
-                    # 应用缩放
+                    # 应用缩放 - 根据图片缩放调整水印大小
                     img_scale = settings['img_scale']
+                    if resize_enabled and resize_scale != 100:
+                        img_scale = img_scale * resize_scale / 100
                     
                     watermarked_image = self.watermark_engine.apply_image_watermark(
                         watermarked_image,
@@ -826,12 +841,16 @@ class MainWindow:
                     watermark_type = self.watermark_type_var.get()
                     
                     if watermark_type == "text" and watermark_text.strip():
-                        # 文本水印
+                        # 文本水印 - 根据图片缩放调整字号
+                        adjusted_font_size = font_size
+                        if resize_enabled and resize_scale != 100:
+                            adjusted_font_size = int(font_size * resize_scale / 100)
+                        
                         watermarked_image = self.watermark_engine.apply_text_watermark(
                             original_image,
                             text=watermark_text,
                             font_name=font_name,
-                            font_size=font_size,
+                            font_size=adjusted_font_size,
                             color=color_rgb,
                             opacity=opacity,
                             position=position,
@@ -858,8 +877,10 @@ class MainWindow:
                             if hasattr(self, 'flip_v_var') and self.flip_v_var.get():
                                 watermark_img = self.watermark_engine.flip_watermark(watermark_img, horizontal=False)
                             
-                            # 应用缩放
+                            # 应用缩放 - 根据图片缩放调整水印大小
                             img_scale = self.safe_get_float(self.img_watermark_scale_var, 100.0, 1.0)
+                            if resize_enabled and resize_scale != 100:
+                                img_scale = img_scale * resize_scale / 100
                             
                             watermarked_image = self.watermark_engine.apply_image_watermark(
                                 original_image,
