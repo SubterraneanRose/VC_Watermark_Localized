@@ -44,6 +44,47 @@ pip install -r requirements.txt
 python main.py
 ```
 
+## 🚀 快速开始
+
+### 方式1：使用现成的可执行文件（推荐 ⭐）
+
+**无需安装Python，直接运行：**
+```
+dist/WatermarkApp.exe
+```
+
+**文件信息：**
+- 大小：24.39 MB
+- 平台：Windows 10/11 (64位)
+- 版本：v1.0
+- 无控制台窗口
+
+**使用步骤：**
+1. 下载或克隆此仓库
+2. 进入 `dist/` 目录
+3. 双击 `WatermarkApp.exe` 即可运行
+
+---
+
+### 方式2：从源码运行（开发者）
+
+#### 安装依赖
+```bash
+# 克隆项目
+git clone <repository-url>
+cd VC_Watermark_Localized
+
+# 安装依赖
+pip install -r requirements.txt
+```
+
+#### 运行应用
+```bash
+python main.py
+```
+
+---
+
 ## 📁 项目结构
 
 ```
