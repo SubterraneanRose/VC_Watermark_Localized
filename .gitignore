@@ -1,0 +1,135 @@
+# Python 相关
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+develop-eggs/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# 虚拟环境
+venv/
+ENV/
+env/
+.venv
+
+# PyInstaller
+*.manifest
+# *.spec  # 保留 build.spec 配置文件
+build/
+# dist/  # 不排除 dist/ 目录，需要提交打包好的 .exe
+
+# 单元测试 / 覆盖率
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+
+# 编辑器 / IDE
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+*.bak
+
+# 项目特定
+# Git 输出文件
+h origin *
+
+# 临时测试文件（根目录）
+test_*.py
+!tests/test_*.py
+test_*_output.png
+create_icon.py
+
+# 日志文件
+*.log
+logs/
+
+# 用户配置和模板（本地）
+# 注意：不排除示例配置
+.watermark_localized/
+
+# 临时文件
+*.tmp
+*.temp
+tmp/
+temp/
+
+# 操作系统
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.Trash-*
+
+# 打包文件（排除项目发布的 .exe）
+# *.exe  # 不排除，需要提交 dist/WatermarkApp.exe
+*.dmg
+*.pkg
+*.deb
+*.rpm
+
+# macOS
+.AppleDouble
+.LSOverride
+Icon
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+
+# Windows
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
+
+# 备份文件
+*.bak
+*.backup
+*.old
+*~
+
+# 临时发布文件
+COMMIT_V*.txt
+GIT_RELEASE_*.sh
+*_TEMP.md
+*additions.txt
+
